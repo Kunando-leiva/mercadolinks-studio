@@ -11,7 +11,10 @@ En Project → Settings → Environment Variables:
 Aplicar a Production (y Preview si corresponde) y ejecutar Redeploy después de guardarlas. No pegar la API Key de Google en el navegador.
 
 ## Campañas por evento
-En Plan semanal indicá fecha inicial, nombre de campaña y fecha principal del evento (opcional). Elegí los canales. Cada día queda clasificado como Previa, Día del evento o Seguimiento según su relación con la fecha central. Instagram recibe un guion de tres historias; WhatsApp un mensaje y una placa. Los borradores nunca se publican solos.
+En Plan semanal elegí una modalidad: solo contenido diario, solo campaña especial o ambas. El contenido diario usa 12:30 y 20:30; la campaña ocupa horarios separados (10:00 y 18:00) para no pisar las publicaciones habituales. Para una campaña indicá nombre y fecha principal del evento. Se generan siete días de borradores y cada pieza de campaña se clasifica como Previa, Día del evento o Seguimiento. Instagram recibe tres placas; WhatsApp una placa y un mensaje. Los borradores nunca se publican solos.
+
+## Identidad visual MercadoLinks
+Cada prompt de imagen incluye una descripción fija del personaje: hombre de referencia MercadoLinks, pelo oscuro hacia arriba, barba corta con algunas canas concentradas principalmente en la pera y cadenita fina con una piedrita negra. Estilo cómic, paleta amarilla y negra y cajas amarillas con identidad visual y logo de Mercado Libre. La IA puede variar el producto, el fondo y la composición, pero no debe cambiar el rostro ni los rasgos del personaje. Formato vertical 9:16.
 
 La IA no debe inventar precios, descuentos, stock, comisiones, ventas ni enlaces. En el día del evento solo debe comunicar ofertas verificadas; en caso contrario, invita a consultar el precio actualizado.
 
