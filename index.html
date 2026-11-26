@@ -135,4 +135,48 @@ body:has(.ml-editor-shell) header,body:has(.ml-editor-shell) nav,body:has(.ml-ed
 .ml-editor-stage{z-index:4}
 
 .ml-video-studio{max-width:1100px;margin:0 auto;padding:8px 0 40px}.ml-video-studio>h2{font-size:27px;margin:8px 0}.ml-video-intro{color:var(--sub);font-size:14px;margin:0 0 18px}.ml-video-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(250px,.8fr);gap:14px;align-items:start}.ml-video-panel{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px}.ml-video-status{padding:10px 12px;border-radius:10px;background:#fff3bf;color:#554300;font-size:13px;font-weight:700}.ml-video-status.error{background:#ffe5e5;color:#9c2020}.ml-video-panel input[type=file]{display:block;width:100%;margin:8px 0}.ml-video-upload{display:block;padding:15px;text-align:center;border:2px dashed var(--line);border-radius:12px;font-weight:800}.ml-video-panel textarea{width:100%;margin:10px 0;min-height:85px}.ml-video-thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.ml-video-thumb{position:relative;min-width:0}.ml-video-thumb img{display:block;width:100%;height:100px;max-height:none;object-fit:cover;border-radius:9px}.ml-video-thumb button{position:absolute;right:4px;top:4px;padding:3px 8px;background:#20232b;color:white}.ml-video-primary,.ml-video-secondary{display:block;width:100%;min-height:44px;margin:9px 0;border-radius:10px;font-weight:800}.ml-video-primary{background:#20232b;color:white}.ml-video-primary:disabled{opacity:.45}.ml-video-panel h3{font-size:15px;margin:14px 0 8px}.ml-video-panel select{width:100%;margin:6px 0 12px}.ml-video-audio{width:100%;margin:10px 0}.ml-video-result{margin-top:18px;padding:10px;border:1px solid var(--line);border-radius:12px}.ml-video-result video{width:100%;max-height:70vh;background:#111;border-radius:9px}.ml-video-download{display:block;text-align:center;padding:13px;background:#ffe34b;color:#20232b;text-decoration:none;font-weight:900;border-radius:10px;margin-top:10px}@media(max-width:740px){.ml-video-grid{grid-template-columns:1fr}.ml-video-thumbs{grid-template-columns:repeat(3,minmax(0,1fr))}}
-</style></head><body><header>MercadoLinks <small>STUDIO · Centro de operaciones</small></header><nav id="nav"></nav><main id="main"></main><script src="./video-editor.js?v=ml-video-1" defer></script><script src="./app.js?v=ml-video-1" defer></script></body></html>
+
+/* Flujo integrado del plan semanal y producción de video */
+.ml-post-card{padding:18px;border-radius:18px}
+.ml-post-card>h3{margin:0 0 6px;font-size:19px}
+.ml-post-card>small{display:block;margin-bottom:12px}
+.ml-post-card>textarea{min-height:112px;margin:8px 0}
+.ml-post-card details{margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--panel) 94%,var(--accent) 6%)}
+.ml-post-card summary{font-weight:750;cursor:pointer}
+.ml-post-card details p{white-space:pre-wrap;line-height:1.55;font-size:13px}
+.ml-post-card button{margin:5px 5px 5px 0}
+.ml-post-card .ml-video-open{width:100%;min-height:48px;background:#20232b;color:#fff;margin:12px 0 4px}
+.ml-video-studio{max-width:1100px;margin:0 auto;padding:8px 0 40px}
+.ml-video-imported{padding:14px 16px;margin:12px 0 18px;border:1px solid #e7cf54;border-radius:14px;background:color-mix(in srgb,var(--accent) 18%,var(--panel));}
+.ml-video-imported strong{display:block;font-size:14px}
+.ml-video-imported p{margin:5px 0;font-weight:750}
+.ml-video-imported small,.ml-video-help{color:var(--sub);line-height:1.5}
+.ml-video-panel{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 3px 12px #00000008}
+.ml-video-panel h3{font-size:15px;margin:18px 0 9px}
+.ml-video-field{width:100%;margin:8px 0;min-height:92px}
+.ml-video-control{width:100%;margin:7px 0 12px}
+.ml-video-speed-label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;margin:12px 0;color:var(--sub);font-size:13px;font-weight:700}
+.ml-video-speed-label input{grid-column:1/-1;width:100%;padding:0;accent-color:#c5a000}
+.ml-video-speed-value{color:var(--ink);font-variant-numeric:tabular-nums}
+.ml-video-source-prompt{margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:12px}
+.ml-video-source-prompt summary{font-weight:700;cursor:pointer}
+.ml-video-source-prompt p{white-space:pre-wrap;font-size:12px;line-height:1.5}
+.ml-video-secondary,.ml-video-primary{display:block;width:100%;min-height:46px;margin:9px 0;border-radius:11px;font-weight:800}
+.ml-video-primary{background:#20232b;color:#fff}
+.ml-video-secondary{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.ml-video-upload{display:block;padding:15px;text-align:center;border:2px dashed var(--line);border-radius:12px;font-weight:800}
+.ml-video-panel input[type=file]{display:block;width:100%;margin:8px 0}
+.ml-video-thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.ml-video-thumb{position:relative;min-width:0}
+.ml-video-thumb img{display:block;width:100%;height:100px;max-height:none;object-fit:cover;border-radius:9px}
+.ml-video-thumb button{position:absolute;right:4px;top:4px;padding:3px 8px;background:#20232b;color:white}
+.ml-video-status{padding:10px 12px;border-radius:10px;background:#fff3bf;color:#554300;font-size:13px;font-weight:700}
+.ml-video-status.error{background:#ffe5e5;color:#9c2020}
+.ml-video-audio{width:100%;margin:10px 0}
+.ml-video-result{margin-top:18px;padding:10px;border:1px solid var(--line);border-radius:12px}
+.ml-video-result video{width:100%;max-height:70vh;background:#111;border-radius:9px}
+.ml-video-download{display:block;text-align:center;padding:13px;background:#ffe34b;color:#20232b;text-decoration:none;font-weight:900;border-radius:10px;margin-top:10px}
+.ml-video-back{margin:18px 0 0;background:transparent;color:var(--ink);border:1px solid var(--line)}
+@media(max-width:740px){.ml-video-grid{grid-template-columns:1fr}.ml-video-thumbs{grid-template-columns:repeat(3,minmax(0,1fr))}.ml-video-panel{padding:14px}}
+
+</style></head><body><header>MercadoLinks <small>STUDIO · Centro de operaciones</small></header><nav id="nav"></nav><main id="main"></main><script src="./video-editor.js?v=ml-video-2" defer></script><script src="./app.js?v=ml-video-2" defer></script></body></html>
