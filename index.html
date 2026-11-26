@@ -36,4 +36,59 @@ body{background:var(--bg);color:var(--ink)}header{color:#20232b;padding:22px max
 }
 @media(min-width:700px){.ml-editor-controls{position:relative}.ml-editor-preview-panel>p{margin-top:0}}
 
-</style></head><body><header>MercadoLinks <small>STUDIO · Centro de operaciones</small></header><nav id="nav"></nav><main id="main"></main><script src="./app.js?v=ml-live-preview-1" defer></script></body></html>
+
+/* Editor de imagen: lienzo completo + menú vertical flotante */
+body:has(.ml-editor-shell) header,body:has(.ml-editor-shell) nav,body:has(.ml-editor-shell) main>h2{display:none!important}
+body:has(.ml-editor-shell) main{width:100%;max-width:none;height:100svh;min-height:100svh;margin:0;padding:0;overflow:hidden}
+.ml-editor-shell{position:relative;width:100%;height:100svh;min-height:100svh;background:#101216;overflow:hidden}
+.ml-editor-preview-panel{position:absolute;inset:0;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#101216!important;box-shadow:none!important;display:flex;flex-direction:column;align-items:stretch;justify-content:center;min-width:0}
+.ml-editor-topbar{position:absolute;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;z-index:15;display:flex;align-items:center;gap:8px;pointer-events:none}
+.ml-editor-topbar>*{pointer-events:auto}
+.ml-upload-button,.ml-back-button,.ml-menu-toggle{min-height:42px;padding:9px 14px;border:1px solid #ffffff35;border-radius:12px;background:#171a20eF;color:#fff;font-size:13px;font-weight:750;box-shadow:0 4px 18px #0004}
+.ml-upload-button{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.ml-upload-button input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.ml-back-button{margin-right:auto}
+.ml-preview-dock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.ml-canvas-wrap{width:100%;height:100%;min-height:0;margin:0;padding:58px 10px 82px;border-radius:0;border:0;background:#101216;box-shadow:none;display:flex;align-items:center;justify-content:center;overflow:hidden;pointer-events:auto}
+.ml-editor-canvas{display:block;width:auto!important;height:auto!important;max-width:100%!important;max-height:100%!important;object-fit:contain;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ml-live-hint{display:none}
+.ml-menu-toggle{position:absolute;z-index:25;left:12px;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;min-height:140px;letter-spacing:.04em}
+.ml-editor-controls{position:absolute;z-index:30;left:0;top:0;bottom:0;width:min(340px,88vw);max-width:88vw;margin:0!important;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 18px)!important;border:0!important;border-right:1px solid #ffffff20!important;border-radius:0 18px 18px 0!important;background:#191d25!important;color:#f5f6f8!important;box-shadow:18px 0 50px #0007!important;overflow-y:auto;overscroll-behavior:contain;transform:translateX(-110%);transition:transform .24s ease}
+.ml-editor-shell.menu-open .ml-editor-controls{transform:translateX(0)}
+.ml-tools-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0 14px;border-bottom:1px solid #ffffff20;margin-bottom:12px}
+.ml-tools-head strong{font-size:18px}
+.ml-close-menu{padding:7px 12px;background:#303744;color:white}
+.ml-layer-list{display:grid;grid-template-columns:1fr;gap:7px;margin:10px 0 14px}
+.ml-layer-list button{width:100%;min-height:42px;text-align:left;flex:auto;background:#2b313d;color:#fff;border:1px solid #ffffff18}
+.ml-layer-list button.active{background:#ffe34b;color:#20232b}
+.ml-editor-controls .ml-control-group{margin:8px 0;padding:0;border:1px solid #ffffff20;border-radius:12px;background:#222833;color:#f5f6f8;overflow:hidden}
+.ml-editor-controls .ml-control-group summary{padding:14px 13px;cursor:pointer;font-size:14px;font-weight:750;list-style:none}
+.ml-editor-controls .ml-control-group summary::-webkit-details-marker{display:none}
+.ml-editor-controls .ml-control-group summary:after{content:'＋';float:right;color:#ffe34b}
+.ml-editor-controls .ml-control-group[open] summary:after{content:'−'}
+.ml-editor-controls .ml-control-group>label{display:grid;gap:6px;margin:10px 12px;color:#d9dee8;font-size:13px}
+.ml-editor-controls .ml-control-group input,.ml-editor-controls .ml-control-group select,.ml-editor-controls .ml-control-group textarea{background:#141820;color:#fff;border:1px solid #414957;border-radius:9px}
+.ml-editor-controls .ml-control-group input[type=color]{height:42px;padding:4px}
+.ml-editor-controls .ml-control-group input[type=range]{padding:0;accent-color:#ffe34b}
+.ml-editor-controls .ml-control-group input[type=checkbox]{width:20px;height:20px;accent-color:#ffe34b}
+.ml-editor-controls .ml-control-group textarea{min-height:78px}
+.ml-editor-controls>div>button.danger{margin-top:12px;width:100%;min-height:42px}
+.ml-editor-actions{position:absolute;z-index:20;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(520px,calc(100% - 24px));display:flex;flex-wrap:nowrap;gap:7px;padding:7px;border:1px solid #ffffff20;border-radius:15px;background:#171a20eF;box-shadow:0 8px 28px #0006;overflow-x:auto}
+.ml-editor-actions button{flex:1 0 auto;min-height:40px;margin:0;padding:8px 11px;font-size:12px;white-space:nowrap}
+.ml-editor-actions button:nth-child(3){background:#343b48;color:#fff}
+.ml-editor-shell.menu-open:after{content:'';position:absolute;inset:0;z-index:28;background:#0007}
+.ml-editor-shell.menu-open .ml-editor-controls{z-index:35}
+.ml-editor-shell.menu-open .ml-menu-toggle{display:none}
+@media(min-width:760px){
+ .ml-canvas-wrap{padding:64px 70px 82px}
+ .ml-menu-toggle{left:18px;min-height:160px}
+ .ml-editor-controls{width:360px}
+}
+@media(max-width:759px){
+ .ml-canvas-wrap{padding:58px 8px 78px}
+ .ml-menu-toggle{left:8px;min-height:128px;padding:9px 10px;font-size:12px}
+ .ml-editor-actions{bottom:max(8px,env(safe-area-inset-bottom));width:calc(100% - 16px);gap:5px}
+ .ml-editor-actions button{font-size:11px;padding:8px}
+}
+
+</style></head><body><header>MercadoLinks <small>STUDIO · Centro de operaciones</small></header><nav id="nav"></nav><main id="main"></main><script src="./app.js?v=ml-fullscreen-drawer-1" defer></script></body></html>
