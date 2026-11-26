@@ -91,4 +91,11 @@ body:has(.ml-editor-shell) main{width:100%;max-width:none;height:100svh;min-heig
  .ml-editor-actions button{font-size:11px;padding:8px}
 }
 
-</style></head><body><header>MercadoLinks <small>STUDIO · Centro de operaciones</small></header><nav id="nav"></nav><main id="main"></main><script src="./app.js?v=ml-canvas-visible-mobile-5" defer></script></body></html>
+
+/* Ajuste final iPhone: mantener el canvas completo dentro del área útil */
+body:has(.ml-editor-shell) .ml-preview-dock{inset:0;min-height:0}
+body:has(.ml-editor-shell) .ml-canvas-wrap{width:100%;height:100%;min-height:0;padding:64px 12px 92px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+body:has(.ml-editor-shell) .ml-editor-canvas{display:block!important;width:min(100%,520px)!important;height:auto!important;max-width:100%!important;max-height:calc(100svh - 180px)!important;flex:0 1 auto;object-fit:contain}
+@media(max-width:759px){body:has(.ml-editor-shell) .ml-editor-canvas{width:min(100%,460px)!important;max-height:calc(100svh - 190px)!important}}
+
+</style></head><body><header>MercadoLinks <small>STUDIO · Centro de operaciones</small></header><nav id="nav"></nav><main id="main"></main><script src="./app.js?v=ml-canvas-visible-mobile-6" defer></script></body></html>
