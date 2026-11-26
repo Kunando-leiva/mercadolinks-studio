@@ -42,7 +42,7 @@ function renderImageEditor(){
   const ratio=canvas.width/Math.max(1,canvas.height);
   const viewportW=window.visualViewport?.width||window.innerWidth;
   const viewportH=window.visualViewport?.height||window.innerHeight;
-  const maxW=Math.max(160,viewportW-6),maxH=Math.max(220,viewportH-76);
+  const maxW=Math.max(160,viewportW-2),maxH=Math.max(220,viewportH-36);
   let w=maxW,h=w/ratio;if(h>maxH){h=maxH;w=h*ratio}
   stage.style.width=Math.round(w)+'px';stage.style.height=Math.round(h)+'px';
  }
@@ -131,8 +131,8 @@ function renderImageEditor(){
  };
  function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
  function distance(){const p=[...state.pointers.values()];return p.length<2?0:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)}
- function hitLayer(p){for(let i=state.layers.length-1;i>=0;i--){const l=state.layers[i],fs=Number(l.size)||48;if(Math.abs(p.y-l.y*canvas.height)<=Math.max(fs*2.2,90)&&Math.abs(p.x-l.x*canvas.width)<=canvas.width*.48)return i}return -1}
- canvas.style.touchAction='none';
+ function hitLayer(p){for(let i=state.layers.length-1;i>=0;i--){const l=state.layers[i],fs=Number(l.size)||48;ctx.save();ctx.font=(l.italic?'italic ':'')+(l.font==='Archivo Black'?'900 ':'600 ')+fs+'px \"'+l.font+'\", Impact, \"Arial Black\", sans-serif';const max=canvas.width*.86,words=(l.text||'').split(/\\s+/),lines=[];let line='';for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>max&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);const pad=l.bg?16:0,width=Math.min(max,Math.max(1,...lines.map(t=>ctx.measureText(t).width)))+pad*2,height=lines.length*fs*1.16+pad*2,x=l.x*canvas.width,y=l.y*canvas.height,left=x-(l.align==='left'?0:l.align==='right'?width:width/2);ctx.restore();if(p.x>=left-30&&p.x<=left+width+30&&p.y>=y-30&&p.y<=y+height+30)return i}return -1}
+ stage.style.pointerEvents='auto';canvas.style.pointerEvents='auto';canvas.style.touchAction='none';
  canvas.addEventListener('pointerdown',e=>{
   if(!state.layers.length||root.classList.contains('menu-open'))return;
   e.preventDefault();const p=point(e);state.pointers.set(e.pointerId,p);
