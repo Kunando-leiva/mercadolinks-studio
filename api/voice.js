@@ -7,7 +7,7 @@ const supplied=Buffer.from(req.headers.authorization||''),expected=Buffer.from('
 if(supplied.length!==expected.length||!require('node:crypto').timingSafeEqual(supplied,expected))return res.status(401).json({error:'Clave de acceso incorrecta'});
 const {text,voice='Kore',style='clear and friendly'}=req.body||{};
 if(typeof text!=='string'||!text.trim()||text.length>1800)return res.status(400).json({error:'El guion debe tener hasta 1800 caracteres'});
-if(!['Kore','Aoede','Puck','Charon','Fenrir'].includes(voice))return res.status(400).json({error:'Voz no válida'});
+if(!['Zephyr','Puck','Charon','Kore','Fenrir','Leda','Orus','Aoede','Callirrhoe','Autonoe','Enceladus','Iapetus','Umbriel','Algieba','Despina','Erinome','Algenib','Rasalgethi','Laomedeia','Achernar','Alnilam','Schedar','Gacrux','Pulcherrima','Achird','Zubenelgenubi','Vindemiatrix','Sadachbia','Sadaltager','Sulafat'].includes(voice))return res.status(400).json({error:'Voz no válida'});
 const model=process.env.GEMINI_TTS_MODEL||'gemini-2.5-flash-preview-tts';
 try{
 const upstream=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:'Read the following script exactly as written in natural Spanish with an Argentine accent. Vocal style: '+String(style).slice(0,120)+'. Do not add or remove words. Script: '+text.trim()}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}}),signal:AbortSignal.timeout(55000)});
