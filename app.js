@@ -42,12 +42,9 @@ function renderImageEditor(){
   const ratio=canvas.width/Math.max(1,canvas.height);
   const viewportW=window.visualViewport?.width||window.innerWidth;
   const viewportH=window.visualViewport?.height||window.innerHeight;
-  const maxW=Math.max(160,viewportW-16);
-  const maxH=Math.max(220,viewportH-112);
-  let w=maxW,h=w/ratio;
-  if(h>maxH){h=maxH;w=h*ratio}
-  stage.style.width=Math.round(w)+'px';
-  stage.style.height=Math.round(h)+'px';
+  const maxW=Math.max(160,viewportW-6),maxH=Math.max(220,viewportH-76);
+  let w=maxW,h=w/ratio;if(h>maxH){h=maxH;w=h*ratio}
+  stage.style.width=Math.round(w)+'px';stage.style.height=Math.round(h)+'px';
  }
  function draw(){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -134,21 +131,26 @@ function renderImageEditor(){
  };
  function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
  function distance(){const p=[...state.pointers.values()];return p.length<2?0:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)}
+ function hitLayer(p){for(let i=state.layers.length-1;i>=0;i--){const l=state.layers[i],fs=Number(l.size)||48;if(Math.abs(p.y-l.y*canvas.height)<=Math.max(fs*2.2,90)&&Math.abs(p.x-l.x*canvas.width)<=canvas.width*.48)return i}return -1}
+ canvas.style.touchAction='none';
  canvas.addEventListener('pointerdown',e=>{
-  if(!state.layers.length)return;e.preventDefault();try{canvas.setPointerCapture(e.pointerId)}catch{}
-  const p=point(e);state.pointers.set(e.pointerId,p);
+  if(!state.layers.length||root.classList.contains('menu-open'))return;
+  e.preventDefault();const p=point(e);state.pointers.set(e.pointerId,p);
+  try{canvas.setPointerCapture(e.pointerId)}catch{}
   if(state.pointers.size===2){state.drag=false;state.pinch={distance:Math.max(1,distance()),size:state.layers[state.selected].size};return}
   if(state.pointers.size>2)return;
-  let hit=-1;for(let i=state.layers.length-1;i>=0;i--){const l=state.layers[i];if(Math.abs(p.x-l.x*canvas.width)<canvas.width*.44&&Math.abs(p.y-l.y*canvas.height)<Math.max(100,l.size*3)){hit=i;break}}
-  if(hit>=0){state.selected=hit;state.drag=true;state.last=p;refresh()}
- });
+  const hit=hitLayer(p);
+  if(hit>=0){state.selected=hit;state.drag=true;state.last=p;refresh()}else{state.drag=false}
+ },{passive:false});
  canvas.addEventListener('pointermove',e=>{
-  if(!state.pointers.has(e.pointerId))return;const p=point(e);state.pointers.set(e.pointerId,p);
-  if(state.pointers.size>=2&&state.pinch){const l=state.layers[state.selected],factor=distance()/state.pinch.distance;l.size=Math.max(16,Math.min(240,Math.round(state.pinch.size*factor)));draw();return}
-  if(!state.drag)return;const l=state.layers[state.selected];l.x=Math.max(.02,Math.min(.98,l.x+(p.x-state.last.x)/canvas.width));l.y=Math.max(.02,Math.min(.98,l.y+(p.y-state.last.y)/canvas.height));state.last=p;draw();
- });
- function release(e){state.pointers.delete(e.pointerId);if(state.pointers.size<2)state.pinch=null;if(!state.pointers.size)state.drag=false}
- canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);
+  if(!state.pointers.has(e.pointerId))return;e.preventDefault();const p=point(e);state.pointers.set(e.pointerId,p);
+  if(state.pointers.size>=2&&state.pinch){const l=state.layers[state.selected];if(!l)return;const factor=distance()/state.pinch.distance;l.size=Math.max(16,Math.min(300,Math.round(state.pinch.size*factor)));draw();return}
+  if(!state.drag)return;const l=state.layers[state.selected];if(!l||!state.last)return;
+  l.x=Math.max(.02,Math.min(.98,l.x+(p.x-state.last.x)/canvas.width));
+  l.y=Math.max(.02,Math.min(.98,l.y+(p.y-state.last.y)/canvas.height));state.last=p;draw();
+ },{passive:false});
+ function release(e){state.pointers.delete(e.pointerId);if(state.pointers.size<2)state.pinch=null;if(!state.pointers.size){state.drag=false;state.last=null}}
+ canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);canvas.addEventListener('lostpointercapture',release);
  window.addEventListener('resize',fitStage,{passive:true});
  fitStage();refresh();document.fonts.load('600 48px Bangers').then(draw);
 }
