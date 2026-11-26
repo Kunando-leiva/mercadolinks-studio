@@ -24,3 +24,9 @@ Aprobación y publicación manuales. Los datos de productos y publicaciones perm
 
 ## Instalación
 Importar el repositorio en Vercel como Other, sin build command y con directorio raíz. En iPhone abrir en Safari → Compartir → Agregar a pantalla de inicio.
+
+
+## Editor de imágenes
+En la sección Editor de imagen podés cargar una imagen desde el dispositivo, aplicar una plantilla MercadoLinks o crear capas de texto independientes. Cada capa permite editar texto, tipografía Archivo/Archivo Black, tamaño, color, alineación, fondo, opacidad y posición horizontal/vertical. También podés seleccionar y mover las capas arrastrándolas sobre el lienzo. Exportá el diseño final como PNG. La composición se realiza en el navegador y el texto se dibuja con la tipografía de la aplicación, no con el generador de imágenes. Las imágenes cargadas se procesan localmente y no se guardan automáticamente en la nube.
+
+Los prompts de generación visual ahora solicitan ilustraciones sin letras ni palabras; el texto se incorpora después desde el editor para evitar errores tipográficos del modelo.
