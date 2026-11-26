@@ -4,4 +4,36 @@
 :root{color-scheme:light;--bg:#f4f5f7;--panel:#fff;--ink:#20232b;--sub:#626773;--line:#e0e3e8;--accent:#ffe34b;--field:#fff}
 :root[data-theme=dark]{color-scheme:dark;--bg:#111318;--panel:#20242c;--ink:#f2f3f5;--sub:#b3bac6;--line:#353b46;--field:#181b21}
 body{background:var(--bg);color:var(--ink)}header{color:#20232b;padding:22px max(20px,calc((100% - 728px)/2));padding-top:max(22px,env(safe-area-inset-top));}header small{color:#363636}nav{position:static;max-width:760px;margin:auto;background:transparent;padding:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;overflow:visible}nav button{white-space:normal;min-height:100px;background:var(--panel);color:var(--ink);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:650;box-shadow:0 2px 5px #0001}nav button.active{background:var(--accent);color:#20232b;border-color:transparent}nav button svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}nav.compact{grid-template-columns:1fr 1fr;padding-bottom:0}nav.compact button{min-height:48px;flex-direction:row}nav.compact button svg{width:20px;height:20px}main{padding-top:8px}form,article{background:var(--panel);border:1px solid var(--line)}input,select,textarea{background:var(--field);color:var(--ink);border-color:var(--line)}small{color:var(--sub)}button{background:var(--accent);color:#20232b;font-weight:600;border-color:transparent}.danger{color:white}.muted{background:var(--panel);color:var(--ink)}a{color:#2869c7}:root[data-theme=dark] a{color:#92bcff}button:focus-visible,a:focus-visible{outline:3px solid #4888e9;outline-offset:3px}.theme-control{display:grid;gap:8px}.theme-control select{width:100%}
- .ml-canvas-wrap{width:100%;display:flex;justify-content:center;background:#171717;border-radius:14px;overflow:hidden;margin:14px 0;touch-action:pan-y}.ml-editor-canvas{display:block;width:100%;height:auto;max-height:75vh;object-fit:contain;touch-action:none}.ml-editor-actions,.ml-layer-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.ml-editor-actions button,.ml-layer-list button{flex:1 1 140px}.ml-layer-list button{font-size:13px}.ml-editor-canvas{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.ml-editor-canvas:active{cursor:grabbing}@media(min-width:700px){.ml-canvas-wrap{max-height:850px}.ml-editor-canvas{width:auto;max-width:100%;max-height:850px}}\n</style></head><body><header>MercadoLinks <small>STUDIO · Centro de operaciones</small></header><nav id="nav"></nav><main id="main"></main><script src="./app.js?v=ml-comic-pinch-2" defer></script></body></html>
+ .ml-canvas-wrap{width:100%;display:flex;justify-content:center;background:#171717;border-radius:14px;overflow:hidden;margin:14px 0;touch-action:pan-y}.ml-editor-canvas{display:block;width:100%;height:auto;max-height:75vh;object-fit:contain;touch-action:none}.ml-editor-actions,.ml-layer-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.ml-editor-actions button,.ml-layer-list button{flex:1 1 140px}.ml-layer-list button{font-size:13px}.ml-editor-canvas{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.ml-editor-canvas:active{cursor:grabbing}@media(min-width:700px){.ml-canvas-wrap{max-height:850px}.ml-editor-canvas{width:auto;max-width:100%;max-height:850px}}\n
+/* Editor visual en tiempo real */
+.ml-editor-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);align-items:start;gap:16px}
+.ml-editor-preview-panel,.ml-editor-controls{min-width:0;margin:0}
+.ml-preview-dock{position:sticky;top:10px;z-index:5}
+.ml-canvas-wrap{height:min(68vh,760px);min-height:260px;padding:10px;align-items:center;justify-content:center;background:#15171c;border:1px solid #343943;border-radius:18px;box-shadow:0 12px 28px #0002;overflow:hidden}
+.ml-editor-canvas{width:auto!important;height:auto!important;max-width:100%;max-height:100%!important;object-fit:contain;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ml-live-hint{padding:9px 12px;margin-top:8px;border-radius:10px;background:#eaf3ff;color:#24528a;font-size:12px;font-weight:700;text-align:center}
+:root[data-theme=dark] .ml-live-hint{background:#1d3552;color:#c5e0ff}
+.ml-editor-controls>h3{margin-top:2px}
+.ml-control-group{padding:13px;margin:12px 0;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--panel) 94%,var(--accent) 6%)}
+.ml-control-group h4{margin:0 0 12px;font-size:14px;letter-spacing:.02em}
+.ml-control-group label{margin:9px 0;font-size:13px;font-weight:650;color:var(--sub)}
+.ml-control-group input[type=color]{height:44px;padding:4px;cursor:pointer}
+.ml-control-group input[type=range]{padding:0;accent-color:#d2a900}
+.ml-control-group textarea{min-height:88px}
+.ml-editor-controls .ml-control-group select,.ml-editor-controls .ml-control-group textarea{margin-top:2px}
+.ml-editor-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ml-editor-actions button{margin:0;min-height:44px}
+@media(max-width:699px){
+ .ml-editor-layout{display:flex;flex-direction:column;gap:12px}
+ .ml-editor-preview-panel,.ml-editor-controls{width:100%}
+ .ml-preview-dock{top:6px}
+ .ml-canvas-wrap{height:34svh;min-height:210px;max-height:360px;padding:7px}
+ .ml-editor-canvas{max-height:100%!important}
+ .ml-live-hint{font-size:11px;padding:7px}
+ .ml-editor-preview-panel{padding:12px}
+ .ml-editor-controls{padding:14px}
+ .ml-editor-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:700px){.ml-editor-controls{position:relative}.ml-editor-preview-panel>p{margin-top:0}}
+
+</style></head><body><header>MercadoLinks <small>STUDIO · Centro de operaciones</small></header><nav id="nav"></nav><main id="main"></main><script src="./app.js?v=ml-live-preview-1" defer></script></body></html>
