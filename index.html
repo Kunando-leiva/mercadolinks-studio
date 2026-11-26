@@ -26,11 +26,11 @@ body{background:var(--bg);color:var(--ink)}header{color:#20232b;padding:22px max
 @media(max-width:699px){
  .ml-editor-layout{display:flex;flex-direction:column;gap:12px}
  .ml-editor-preview-panel,.ml-editor-controls{width:100%}
- .ml-preview-dock{top:6px}
+ .ml-preview-dock{top:6px;align-self:flex-start;width:100%}
  .ml-canvas-wrap{height:34svh;min-height:210px;max-height:360px;padding:7px}
  .ml-editor-canvas{max-height:100%!important}
  .ml-live-hint{font-size:11px;padding:7px}
- .ml-editor-preview-panel{padding:12px}
+ .ml-editor-preview-panel{display:contents}
  .ml-editor-controls{padding:14px}
  .ml-editor-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
