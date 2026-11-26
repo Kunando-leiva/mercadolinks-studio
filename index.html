@@ -110,4 +110,9 @@ body:has(.ml-editor-shell) .ml-editor-stage{position:relative!important;display:
 body:has(.ml-editor-shell) .ml-editor-photo[hidden]{display:none!important}
 body:has(.ml-editor-shell) .ml-editor-photo{position:absolute!important;inset:0!important;display:block;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;object-position:center!important;transform:none!important;background:#171717;z-index:1}
 body:has(.ml-editor-shell) .ml-editor-canvas{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;transform:none!important;object-fit:fill!important;background:transparent!important;z-index:2}
-</style></head><body><header>MercadoLinks <small>STUDIO · Centro de operaciones</small></header><nav id="nav"></nav><main id="main"></main><script src="./app.js?v=ml-editor-stage-sync-2" defer></script></body></html>
+
+/* Editor robusto: foto y textos se dibujan en un solo canvas */
+body:has(.ml-editor-shell) .ml-canvas-wrap{display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important}
+body:has(.ml-editor-shell) .ml-editor-stage{position:relative!important;display:block!important;flex:none!important;overflow:hidden!important;max-width:none!important;max-height:none!important;margin:0 auto!important;background:#171717}
+body:has(.ml-editor-shell) .ml-editor-canvas{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;transform:none!important;object-fit:fill!important;background:transparent!important;z-index:2}
+</style></head><body><header>MercadoLinks <small>STUDIO · Centro de operaciones</small></header><nav id="nav"></nav><main id="main"></main><script src="./app.js?v=ml-editor-single-canvas-3" defer></script></body></html>
