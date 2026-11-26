@@ -123,4 +123,8 @@ body:has(.ml-editor-shell) header,body:has(.ml-editor-shell) nav,body:has(.ml-ed
 .ml-editor-shell.menu-open .ml-editor-controls{z-index:35}
 .ml-editor-shell.menu-open .ml-menu-toggle{display:none}
 @media(max-width:759px){.ml-editor-actions{bottom:max(8px,env(safe-area-inset-bottom));width:calc(100% - 16px);gap:5px}.ml-editor-actions button{font-size:11px;padding:8px}}
-</style></head><body><header>MercadoLinks <small>STUDIO · Centro de operaciones</small></header><nav id="nav"></nav><main id="main"></main><script src="./app.js?v=ml-editor-fullscreen-fit-2" defer></script></body></html>
+
+/* La regla global img limitaba la foto del editor a 220px */
+.ml-editor-stage>.ml-editor-photo{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:fill!important}
+.ml-editor-stage>.ml-editor-photo[hidden]{display:none!important}
+</style></head><body><header>MercadoLinks <small>STUDIO · Centro de operaciones</small></header><nav id="nav"></nav><main id="main"></main><script src="./app.js?v=ml-editor-photo-unbounded-1" defer></script></body></html>
