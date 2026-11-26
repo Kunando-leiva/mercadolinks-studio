@@ -40,8 +40,8 @@ function renderImageEditor(){
  ];
  function fitStage(){
   const ratio=canvas.width/Math.max(1,canvas.height);
-  const viewportW=stage.parentElement.clientWidth||window.innerWidth;
-  const viewportH=stage.parentElement.clientHeight||window.innerHeight;
+  const viewportW=window.visualViewport?.width||window.innerWidth;
+  const viewportH=window.visualViewport?.height||window.innerHeight;
   const maxW=Math.max(160,viewportW-16);
   const maxH=Math.max(220,viewportH-112);
   let w=maxW,h=w/ratio;
