@@ -40,11 +40,14 @@ function renderImageEditor(){
  ];
  function fitStage(){
   const ratio=canvas.width/Math.max(1,canvas.height);
-  const maxW=Math.max(180,window.innerWidth-48);
-  const maxH=Math.max(220,window.innerHeight-230);
-  let w=Math.min(maxW,520),h=w/ratio;
+  const viewportW=stage.parentElement.clientWidth||window.innerWidth;
+  const viewportH=stage.parentElement.clientHeight||window.innerHeight;
+  const maxW=Math.max(160,viewportW-16);
+  const maxH=Math.max(220,viewportH-112);
+  let w=maxW,h=w/ratio;
   if(h>maxH){h=maxH;w=h*ratio}
-  stage.style.width=Math.round(w)+'px';stage.style.height=Math.round(h)+'px';
+  stage.style.width=Math.round(w)+'px';
+  stage.style.height=Math.round(h)+'px';
  }
  function draw(){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);
