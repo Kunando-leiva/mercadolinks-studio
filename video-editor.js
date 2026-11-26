@@ -30,7 +30,7 @@ add('h3',left,'','3. Guion de voz en off');
 const script=add('textarea',left,'ml-video-field',draft?.script||'');script.rows=6;script.placeholder='La narración del video aparecerá acá. Podés editarla.';
 const saveDraft=button(left,'Guardar guion y prompt en la publicación',()=>{if(!draft?.id)return msg('Este video no viene de una publicación del plan semanal.',true);const ok=window.__mlStudio?.saveVideoDraft?.({id:draft.id,prompt:prompt.value,script:script.value});msg(ok?'Guion y prompt guardados en la publicación.':'No se encontró la publicación original.',!ok)},'ml-video-secondary');
 add('h3',right,'','4. Elegí la voz');
-const voiceHelp=add('p',right,'ml-video-help','Elegí una voz, el estilo de lectura y la velocidad. Podés escuchar una prueba antes de generar la narración definitiva.');
+const voiceHelp=add('p',right,'ml-video-help','Elegí entre 30 voces de Gemini, el estilo de lectura y la velocidad. Probá cada selección antes de generar la narración definitiva.');
 const prefsKey='ml-video-voice-settings';
 let prefs={voice:'Kore',style:'comercial, cercano y dinámico, español argentino',speed:1};
 try{prefs={...prefs,...JSON.parse(localStorage.getItem(prefsKey)||'{}')}}catch{}
