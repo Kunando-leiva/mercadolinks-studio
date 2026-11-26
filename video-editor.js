@@ -29,14 +29,14 @@ const gen=button(left,'✦ Generar o mejorar guion con IA',null,'ml-video-second
 add('h3',left,'','3. Guion de voz en off');
 const script=add('textarea',left,'ml-video-field',draft?.script||'');script.rows=6;script.placeholder='La narración del video aparecerá acá. Podés editarla.';
 const saveDraft=button(left,'Guardar guion y prompt en la publicación',()=>{if(!draft?.id)return msg('Este video no viene de una publicación del plan semanal.',true);const ok=window.__mlStudio?.saveVideoDraft?.({id:draft.id,prompt:prompt.value,script:script.value});msg(ok?'Guion y prompt guardados en la publicación.':'No se encontró la publicación original.',!ok)},'ml-video-secondary');
-add('h3',right,'','4. Elegí la voz de Kokoro');
-const voiceHelp=add('p',right,'ml-video-help','Kokoro genera la voz directamente en este dispositivo. No envía el guion a Gemini ni consume sus tokens. La primera vez descarga el modelo y luego puede reutilizarse desde la caché.');
+add('h3',right,'','4. Elegí la voz en español');
+const voiceHelp=add('p',right,'ml-video-help','Piper genera la voz directamente en este dispositivo. No envía el guion a Gemini ni consume sus tokens. La primera vez descarga el modelo de voz y luego puede reutilizarlo desde la caché.');
 const prefsKey='ml-video-voice-settings';
-let prefs={voice:'em_alex',speed:1};
+let prefs={voice:'es_MX-ald-medium',speed:1};
 try{prefs={...prefs,...JSON.parse(localStorage.getItem(prefsKey)||'{}')}}catch{}
 const voice=add('select',right,'ml-video-control');
-[['ef_dora','Dora · femenina'],['em_alex','Alex · masculina'],['em_santa','Santa · masculina']].forEach(([v,t])=>{const o=add('option',voice,'',t);o.value=v});
-voice.value=prefs.voice;
+[['es_MX-ald-medium','Ald · español latino (México)'],['es_ES-sharvard-medium','Sharvard · español de España']].forEach(([v,t])=>{const o=add('option',voice,'',t);o.value=v});
+voice.value=[...voice.options].some(o=>o.value===prefs.voice)?prefs.voice:'es_MX-ald-medium';
 const speedLabel=add('label',right,'ml-video-speed-label','Velocidad de la voz');
 const speed=add('input',speedLabel,'');speed.type='range';speed.min='.75';speed.max='1.25';speed.step='.05';speed.value=String(prefs.speed||1);
 const speedValue=add('span',speedLabel,'ml-video-speed-value',Number(speed.value).toFixed(2)+'×');
@@ -61,36 +61,33 @@ file.onchange=()=>{const remaining=Math.max(0,12-s.photos.length),chosen=[...fil
 script.oninput=()=>{if(s.audioBuffer){invalidateAudio();msg('El guion cambió. Generá nuevamente la voz para mantenerla sincronizada.')}};
 prompt.oninput=()=>{if(draft)saveDraft.textContent='Guardar cambios en la publicación'};
 gen.onclick=async()=>{if(!prompt.value.trim())return msg('Escribí una idea para el video.',true);if(!window.__mlStudio?.getKey())return msg('Cargá la clave de acceso de Studio en Ajustes.',true);gen.disabled=true;msg('Preparando un guion…');try{const out=await window.__mlStudio.generate('Sos guionista publicitario de MercadoLinks Argentina. Escribí una narración para un video corto de producto, 45 a 75 palabras, español argentino natural. No inventes precio, descuento, stock ni características. Devolvé JSON: {"script":"..."} Dirección creativa: '+prompt.value+(script.value?' Guion previo a mejorar: '+script.value:''));if(typeof out.script!=='string'||!out.script.trim())throw Error('La IA no devolvió un guion válido.');script.value=out.script;invalidateAudio();msg('Guion listo. Revisalo y después generá la voz.')}catch(e){msg(e.message,true)}finally{gen.disabled=false}};
-let kokoroPromise=null;
-async function getKokoro(){
- if(!kokoroPromise){
-  kokoroPromise=(async()=>{
-   msg('Cargando Kokoro. La primera descarga del modelo puede tardar un poco…');
-   const mod=await import('https://cdn.jsdelivr.net/npm/kokoro-js@latest/+esm');
-   const KokoroTTS=mod.KokoroTTS;
-   if(!KokoroTTS)throw Error('No se pudo cargar el motor Kokoro.');
-   const model=await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{
-    dtype:'q8',
-    device:'wasm',
-    progress_callback:(p)=>{const pct=Number(p?.progress);msg(Number.isFinite(pct)&&pct>0?'Descargando modelo Kokoro… '+Math.round(pct)+'%':'Preparando modelo Kokoro…')}
-   });
-   const available=typeof model.list_voices==='function'?model.list_voices():null;
-   if(Array.isArray(available)&&!['ef_dora','em_alex','em_santa'].every(id=>available.includes(id))){
-    throw Error('Esta versión del modelo Kokoro no incluye voces en español. Se evitó generar audio con una voz de otro idioma y no se llamó a Gemini. Actualizá la página e intentá nuevamente.');
-   }
-   return model;
-  })().catch(e=>{kokoroPromise=null;throw e});
+let piperPromise=null;
+async function getPiper(){
+ if(!piperPromise){
+  piperPromise=(async()=>{
+   msg('Preparando el motor Piper en el dispositivo. La primera descarga puede tardar…');
+   const mod=await import('https://cdn.jsdelivr.net/npm/@diffusionstudio/vits-web@1.0.3/+esm');
+   if(typeof mod.predict!=='function'||typeof mod.voices!=='function')throw Error('No se pudo inicializar el motor Piper para navegador.');
+   const catalog=await mod.voices();
+   const ids=Array.isArray(catalog)?catalog.map(x=>typeof x==='string'?x:x?.key||x?.id).filter(Boolean):Object.keys(catalog||{});
+   const required=['es_MX-ald-medium','es_ES-sharvard-medium'];
+   if(!required.every(id=>ids.includes(id)))throw Error('El catálogo Piper no confirmó las voces españolas necesarias. No se generó audio y no se llamó a Gemini.');
+   return mod;
+  })().catch(e=>{piperPromise=null;throw e});
  }
- return kokoroPromise;
+ return piperPromise;
 }
 async function requestVoice(textValue){
- const tts=await getKokoro();
- const result=await tts.generate(textValue,{voice:voice.value,speed:1});
- if(!result||typeof result.toBlob!=='function')throw Error('Kokoro no devolvió un audio WAV válido.');
- return result.toBlob();
+ const engine=await getPiper();
+ const blob=await engine.predict({text:textValue,voiceId:voice.value},progress=>{
+  const pct=Number(progress?.loaded)/Number(progress?.total)*100;
+  if(Number.isFinite(pct)&&pct>0)msg('Descargando modelo de voz… '+Math.round(pct)+'%');
+ });
+ if(!(blob instanceof Blob)||!blob.size)throw Error('Piper no devolvió un archivo de audio válido.');
+ return blob;
 }
-async function testVoice(){test.disabled=true;msg('Preparando Kokoro y generando una muestra local…');try{const blob=await requestVoice('Hola, esto es una prueba de voz de MercadoLinks. Estamos preparando una selección para ayudarte a comparar opciones y elegir mejor.');const url=URL.createObjectURL(blob);if(s.previewUrl)URL.revokeObjectURL(s.previewUrl);s.previewUrl=url;audio.src=url;audio.hidden=false;audio.playbackRate=Number(speed.value);await audio.play();msg('Reproduciendo muestra. Esta voz se utilizará en el video.')}catch(e){msg(e.message,true)}finally{test.disabled=false}}
-async function generateVoice(){if(!script.value.trim())return msg('Escribí o generá primero el guion.',true);tts.disabled=true;msg('Generando narración con Kokoro en este dispositivo…');try{const blob=await requestVoice(script.value);s.audioBlob=blob;const ac=new(window.AudioContext||window.webkitAudioContext)();s.audioBuffer=await ac.decodeAudioData(await blob.arrayBuffer());await ac.close();if(s.audioUrl)URL.revokeObjectURL(s.audioUrl);s.audioUrl=URL.createObjectURL(blob);audio.src=s.audioUrl;audio.hidden=false;audio.playbackRate=Number(speed.value);render.disabled=!s.photos.length;msg('Narración lista · '+Math.round(s.audioBuffer.duration/Number(speed.value))+' segundos aprox.')}catch(e){s.audioBlob=null;s.audioBuffer=null;render.disabled=true;msg(e.message,true)}finally{tts.disabled=false}}
+async function testVoice(){test.disabled=true;msg('Preparando Piper y generando una muestra local…');try{const blob=await requestVoice('Hola, esto es una prueba de voz de MercadoLinks. Estamos preparando una selección para ayudarte a comparar opciones y elegir mejor.');const url=URL.createObjectURL(blob);if(s.previewUrl)URL.revokeObjectURL(s.previewUrl);s.previewUrl=url;audio.src=url;audio.hidden=false;audio.playbackRate=Number(speed.value);await audio.play();msg('Reproduciendo muestra. Esta voz se utilizará en el video.')}catch(e){msg(e.message,true)}finally{test.disabled=false}}
+async function generateVoice(){if(!script.value.trim())return msg('Escribí o generá primero el guion.',true);tts.disabled=true;msg('Generando narración con Piper en este dispositivo…');try{const blob=await requestVoice(script.value);s.audioBlob=blob;const ac=new(window.AudioContext||window.webkitAudioContext)();s.audioBuffer=await ac.decodeAudioData(await blob.arrayBuffer());await ac.close();if(s.audioUrl)URL.revokeObjectURL(s.audioUrl);s.audioUrl=URL.createObjectURL(blob);audio.src=s.audioUrl;audio.hidden=false;audio.playbackRate=Number(speed.value);render.disabled=!s.photos.length;msg('Narración lista · '+Math.round(s.audioBuffer.duration/Number(speed.value))+' segundos aprox.')}catch(e){s.audioBlob=null;s.audioBuffer=null;render.disabled=true;msg(e.message,true)}finally{tts.disabled=false}}
 function captions(text,duration){const words=text.trim().split(/\s+/),chunks=[];let a=[];for(const w of words){a.push(w);if(a.length>=6||a.join(' ').length>40){chunks.push(a.join(' '));a=[]}}if(a.length)chunks.push(a.join(' '));const sum=chunks.reduce((n,x)=>n+x.split(' ').length,0);let t=0;return chunks.map(x=>{const start=t;t+=duration*x.split(' ').length/sum;return{start,end:t,text:x}})}
 function wrap(ctx,text,max){const lines=[];let line='';for(const w of text.split(' ')){const test=line?line+' '+w:w;if(ctx.measureText(test).width>max&&line){lines.push(line);line=w}else line=test}if(line)lines.push(line);return lines}
 function frame(ctx,w,h,t,dur,caps){const idx=Math.min(s.photos.length-1,Math.floor(t/dur*s.photos.length)),p=s.photos[idx];if(!p)return;const im=p.img;if(!im.complete||!im.naturalWidth)return;const scale=Math.max(w/im.naturalWidth,h/im.naturalHeight),sw=w/scale,sh=h/scale,zoom=1+((t/dur*s.photos.length)%1)*.05,cw=sw/zoom,ch=sh/zoom;ctx.drawImage(im,(im.naturalWidth-cw)/2,(im.naturalHeight-ch)/2,cw,ch,0,0,w,h);const g=ctx.createLinearGradient(0,h*.6,0,h);g.addColorStop(0,'transparent');g.addColorStop(1,'rgba(0,0,0,.8)');ctx.fillStyle=g;ctx.fillRect(0,h*.6,w,h*.4);ctx.fillStyle='#ffe34b';ctx.font='900 '+Math.round(w*.035)+'px Archivo,Arial';ctx.fillText('MERCADOLINKS',w*.06,h*.07);const c=caps.find(x=>t>=x.start&&t<x.end);if(c){const size=w*.05;ctx.font='800 '+size+'px Archivo,Arial';ctx.textAlign='center';const lines=wrap(ctx,c.text,w*.84),lh=size*1.2,pad=size*.4,bw=Math.max(...lines.map(x=>ctx.measureText(x).width))+pad*2,bh=lines.length*lh+pad*2,x=(w-bw)/2,y=h*.8-bh/2;ctx.fillStyle='rgba(0,0,0,.78)';ctx.beginPath();ctx.roundRect(x,y,bw,bh,12);ctx.fill();ctx.fillStyle='#fff';lines.forEach((line,i)=>ctx.fillText(line,w/2,y+pad+lh*(i+.5)));ctx.textAlign='left'}}
