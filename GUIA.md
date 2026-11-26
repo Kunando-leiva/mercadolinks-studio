@@ -30,3 +30,7 @@ Importar el repositorio en Vercel como Other, sin build command y con directorio
 En la sección Editor de imagen podés cargar una imagen desde el dispositivo, aplicar una plantilla MercadoLinks o crear capas de texto independientes. Cada capa permite editar texto, tipografía Archivo/Archivo Black, tamaño, color, alineación, fondo, opacidad y posición horizontal/vertical. También podés seleccionar y mover las capas arrastrándolas sobre el lienzo. Exportá el diseño final como PNG. La composición se realiza en el navegador y el texto se dibuja con la tipografía de la aplicación, no con el generador de imágenes. Las imágenes cargadas se procesan localmente y no se guardan automáticamente en la nube.
 
 Los prompts de generación visual ahora solicitan ilustraciones sin letras ni palabras; el texto se incorpora después desde el editor para evitar errores tipográficos del modelo.
+
+
+## Editor de video
+En Editor de video podés cargar hasta 12 fotos, generar un guion desde un prompt con Gemini, editarlo, crear una narración con Gemini TTS, elegir voz y formato vertical/cuadrado/horizontal, generar subtítulos desde el guion y renderizar el video en el navegador. Requiere GEMINI_API_KEY y STUDIO_ACCESS_KEY en Vercel y la clave de Studio cargada en Ajustes. El render se procesa en el dispositivo y requiere mantener la pantalla abierta. La sincronización de subtítulos es estimada y conviene revisarla. La primera versión anima las fotos con movimiento de cámara; no genera movimiento de IA entre imágenes.
