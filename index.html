@@ -92,33 +92,35 @@ body:has(.ml-editor-shell) main{width:100%;max-width:none;height:100svh;min-heig
 }
 
 
-/* Ajuste final iPhone: mantener el canvas completo dentro del área útil */
-body:has(.ml-editor-shell) .ml-preview-dock{inset:0;min-height:0}
-body:has(.ml-editor-shell) .ml-canvas-wrap{width:100%;height:100%;min-height:0;padding:64px 12px 92px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-body:has(.ml-editor-shell) .ml-editor-canvas{display:block!important;width:min(100%,520px)!important;height:auto!important;max-width:100%!important;max-height:calc(100svh - 180px)!important;flex:0 1 auto;object-fit:contain}
-@media(max-width:759px){body:has(.ml-editor-shell) .ml-editor-canvas{width:min(100%,460px)!important;max-height:calc(100svh - 190px)!important}}
-
-
-/* Refactor: fotografia HTML nativa y canvas transparente superpuesto */
-body:has(.ml-editor-shell) .ml-canvas-wrap{position:relative!important}
-body:has(.ml-editor-shell) .ml-editor-photo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block;width:auto;height:auto;max-width:calc(100vw - 32px);max-height:calc(100svh - 190px);object-fit:contain;object-position:center;background:#171717;z-index:1}
-body:has(.ml-editor-shell) .ml-editor-canvas{position:absolute!important;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;background:transparent!important}
-
-/* Editor: escenario unico para foto y capas, con medidas identicas */
-body:has(.ml-editor-shell) .ml-canvas-wrap{display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important}
-body:has(.ml-editor-shell) .ml-editor-stage{position:relative!important;display:block!important;flex:none!important;overflow:hidden!important;max-width:none!important;max-height:none!important;margin:0 auto!important}
-body:has(.ml-editor-shell) .ml-editor-photo[hidden]{display:none!important}
-body:has(.ml-editor-shell) .ml-editor-photo{position:absolute!important;inset:0!important;display:block;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;object-position:center!important;transform:none!important;background:#171717;z-index:1}
-body:has(.ml-editor-shell) .ml-editor-canvas{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;transform:none!important;object-fit:fill!important;background:transparent!important;z-index:2}
-
-/* Editor robusto: foto y textos se dibujan en un solo canvas */
-body:has(.ml-editor-shell) .ml-canvas-wrap{display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important}
-body:has(.ml-editor-shell) .ml-editor-stage{position:relative!important;display:block!important;flex:none!important;overflow:hidden!important;max-width:none!important;max-height:none!important;margin:0 auto!important;background:#171717}
-body:has(.ml-editor-shell) .ml-editor-canvas{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;transform:none!important;object-fit:fill!important;background:transparent!important;z-index:2}
-
-/* Stage dimensionado por JS usando el espacio real disponible */
-body:has(.ml-editor-shell) .ml-preview-dock{position:absolute!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important}
-body:has(.ml-editor-shell) .ml-canvas-wrap{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;padding:64px 12px 92px!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important}
-body:has(.ml-editor-shell) .ml-editor-stage{position:relative!important;display:block!important;flex:none!important;max-width:none!important;max-height:none!important;overflow:hidden!important;margin:0!important;background:#171717!important}
-body:has(.ml-editor-shell) .ml-editor-canvas{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;transform:none!important;object-fit:fill!important;background:transparent!important;z-index:2}
-</style></head><body><header>MercadoLinks <small>STUDIO · Centro de operaciones</small></header><nav id="nav"></nav><main id="main"></main><script src="./app.js?v=ml-editor-stage-fit-6" defer></script></body></html>
+/* Editor reconstruido: imagen nativa + capa de texto independiente */
+body:has(.ml-editor-shell) main{width:100%;max-width:none;height:100svh;min-height:100svh;margin:0;padding:0;overflow:hidden}
+body:has(.ml-editor-shell) header,body:has(.ml-editor-shell) nav,body:has(.ml-editor-shell) main>h2{display:none!important}
+.ml-editor-shell{position:relative;width:100%;height:100svh;min-height:100svh;background:#101216;overflow:hidden}
+.ml-editor-preview-panel{position:absolute;inset:0;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#101216!important;box-shadow:none!important}
+.ml-editor-topbar{position:absolute;z-index:15;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:8px;align-items:center}
+.ml-upload-button,.ml-back-button,.ml-menu-toggle{min-height:42px;padding:9px 14px;border:1px solid #ffffff35;border-radius:12px;background:#202630;color:#fff;font-size:13px;font-weight:750}
+.ml-preview-dock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ml-editor-stage{position:relative;flex:none;max-width:none;max-height:none;background:#171717;box-shadow:0 12px 35px #0008;overflow:hidden}
+.ml-editor-photo{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:fill;z-index:1}
+.ml-editor-canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;display:block!important;background:transparent!important;z-index:2;touch-action:none;user-select:none;-webkit-user-select:none}
+.ml-editor-empty{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#ffe34b;font-weight:700;text-align:center;pointer-events:none}
+.ml-menu-toggle{position:absolute;z-index:25;left:10px;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;min-height:130px}
+.ml-editor-controls{position:absolute;z-index:30;left:0;top:0;bottom:0;width:min(340px,88vw);max-width:88vw;margin:0!important;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 18px)!important;border:0!important;border-right:1px solid #ffffff20!important;border-radius:0 18px 18px 0!important;background:#191d25!important;color:#f5f6f8!important;box-shadow:18px 0 50px #0007!important;overflow-y:auto;transform:translateX(-110%);transition:transform .24s ease}
+.ml-editor-shell.menu-open .ml-editor-controls{transform:translateX(0)}
+.ml-tools-head{display:flex;align-items:center;justify-content:space-between;padding:4px 0 14px;border-bottom:1px solid #ffffff20;margin-bottom:12px}
+.ml-layer-list{display:grid;gap:7px;margin:10px 0 14px}
+.ml-layer-list button{width:100%;min-height:42px;text-align:left;background:#2b313d;color:#fff;border:1px solid #ffffff18}
+.ml-layer-list button.active{background:#ffe34b;color:#20232b}
+.ml-editor-controls .ml-control-group{margin:8px 0;border:1px solid #ffffff20;border-radius:12px;background:#222833;color:#f5f6f8;overflow:hidden}
+.ml-editor-controls .ml-control-group summary{padding:14px 13px;cursor:pointer;font-size:14px;font-weight:750}
+.ml-editor-controls .ml-control-group>label{display:grid;gap:6px;margin:10px 12px;color:#d9dee8;font-size:13px}
+.ml-editor-controls .ml-control-group input,.ml-editor-controls .ml-control-group select,.ml-editor-controls .ml-control-group textarea{max-width:100%;background:#141820;color:#fff;border:1px solid #414957;border-radius:9px}
+.ml-editor-controls input[type=color]{height:40px;padding:4px}
+.ml-editor-controls input[type=range]{accent-color:#ffe34b}
+.ml-editor-actions{position:absolute;z-index:20;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(540px,calc(100% - 24px));display:flex;gap:7px;padding:7px;border:1px solid #ffffff20;border-radius:15px;background:#171a20ed;overflow-x:auto}
+.ml-editor-actions button{flex:1 0 auto;min-height:40px;padding:8px 11px;font-size:12px;white-space:nowrap}
+.ml-editor-shell.menu-open:after{content:'';position:absolute;inset:0;z-index:28;background:#0007}
+.ml-editor-shell.menu-open .ml-editor-controls{z-index:35}
+.ml-editor-shell.menu-open .ml-menu-toggle{display:none}
+@media(max-width:759px){.ml-editor-actions{bottom:max(8px,env(safe-area-inset-bottom));width:calc(100% - 16px);gap:5px}.ml-editor-actions button{font-size:11px;padding:8px}}
+</style></head><body><header>MercadoLinks <small>STUDIO · Centro de operaciones</small></header><nav id="nav"></nav><main id="main"></main><script src="./app.js?v=ml-native-photo-layer-1" defer></script></body></html>
