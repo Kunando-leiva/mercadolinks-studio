@@ -66,14 +66,19 @@ async function getKokoro(){
  if(!kokoroPromise){
   kokoroPromise=(async()=>{
    msg('Cargando Kokoro. La primera descarga del modelo puede tardar un poco…');
-   const mod=await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm');
+   const mod=await import('https://cdn.jsdelivr.net/npm/kokoro-js@latest/+esm');
    const KokoroTTS=mod.KokoroTTS;
    if(!KokoroTTS)throw Error('No se pudo cargar el motor Kokoro.');
-   return await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{
+   const model=await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{
     dtype:'q8',
     device:'wasm',
     progress_callback:(p)=>{const pct=Number(p?.progress);msg(Number.isFinite(pct)&&pct>0?'Descargando modelo Kokoro… '+Math.round(pct)+'%':'Preparando modelo Kokoro…')}
    });
+   const available=typeof model.list_voices==='function'?model.list_voices():null;
+   if(Array.isArray(available)&&!['ef_dora','em_alex','em_santa'].every(id=>available.includes(id))){
+    throw Error('Esta versión del modelo Kokoro no incluye voces en español. Se evitó generar audio con una voz de otro idioma y no se llamó a Gemini. Actualizá la página e intentá nuevamente.');
+   }
+   return model;
   })().catch(e=>{kokoroPromise=null;throw e});
  }
  return kokoroPromise;
