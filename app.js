@@ -34,25 +34,25 @@ function renderImageEditor(){
   list.replaceChildren();state.layers.forEach((l,i)=>btn(list,(i===state.selected?'● ':'')+(l.name||'Texto')+' · '+(l.text||'').slice(0,22),()=>{state.selected=i;refresh();draw();controls()},i===state.selected?'':'muted'));controls();
  }
  function field(label,type,value,onchange,options){
-  const lab=el('label',label,editorTools);let input;
+  const lab=el('label',label,activeGroup);let input;
   if(type==='select'){input=el('select',null,lab);for(const [v,t] of options){const o=el('option',t,input);o.value=v}}
   else if(type==='textarea')input=el('textarea',null,lab);else{input=el('input',null,lab);input.type=type}
   input.value=value;input.oninput=()=>{onchange(input.value);draw()};return input;
  }
- const editorTools=el('div',null,tools);
+ const editorTools=el('div',null,tools);let activeGroup=editorTools;
  function controls(){
-  editorTools.replaceChildren();const l=state.layers[state.selected];if(!l){el('p','Seleccioná una capa o agregá una nueva.',editorTools);return}
-  const textGroup=el('section',null,editorTools);textGroup.className='ml-control-group';el('h4','Contenido',textGroup);field('Texto','textarea',l.text,v=>l.text=v);
-  const typeGroup=el('section',null,editorTools);typeGroup.className='ml-control-group';el('h4','Tipografía y estilo',typeGroup);field('Tipografía','select',l.font,v=>{l.font=v;if(v==='Bangers')document.fonts.load('600 48px Bangers').then(draw)},[['Bangers','MercadoLinks Cómic'],['Archivo Black','Archivo Black'],['Archivo','Archivo']]);
+  editorTools.replaceChildren();activeGroup=editorTools;const l=state.layers[state.selected];if(!l){el('p','Seleccioná una capa o agregá una nueva.',editorTools);return}
+  const textGroup=el('section',null,editorTools);textGroup.className='ml-control-group';el('h4','Contenido',textGroup);activeGroup=textGroup;field('Texto','textarea',l.text,v=>l.text=v);
+  const typeGroup=el('section',null,editorTools);typeGroup.className='ml-control-group';el('h4','Tipografía y estilo',typeGroup);activeGroup=typeGroup;field('Tipografía','select',l.font,v=>{l.font=v;if(v==='Bangers')document.fonts.load('600 48px Bangers').then(draw)},[['Bangers','MercadoLinks Cómic'],['Archivo Black','Archivo Black'],['Archivo','Archivo']]);
   const italicLabel=el('label','Texto inclinado',editorTools),italic=el('input',null,italicLabel);italic.type='checkbox';italic.checked=!!l.italic;italic.onchange=()=>{l.italic=italic.checked;draw()};
   const outlineLabel=el('label','Contorno del texto',editorTools),outline=el('input',null,outlineLabel);outline.type='checkbox';outline.checked=!!l.outline;outline.onchange=()=>{l.outline=outline.checked;draw()};
-  const colorGroup=el('section',null,editorTools);colorGroup.className='ml-control-group';el('h4','Colores y efectos',colorGroup);field('Color del contorno','color',l.outlineColor||'#171717',v=>l.outlineColor=v);
+  const colorGroup=el('section',null,editorTools);colorGroup.className='ml-control-group';el('h4','Colores y efectos',colorGroup);activeGroup=colorGroup;field('Color del contorno','color',l.outlineColor||'#171717',v=>l.outlineColor=v);
   const ow=field('Grosor del contorno','range',l.outlineWidth||5,v=>l.outlineWidth=Number(v));ow.min=0;ow.max=24;
   const shadowLabel=el('label','Sombra',editorTools),shadow=el('input',null,shadowLabel);shadow.type='checkbox';shadow.checked=!!l.shadow;shadow.onchange=()=>{l.shadow=shadow.checked;draw()};
   field('Color de sombra','color',l.shadowColor||'#171717',v=>l.shadowColor=v);
   const sx=field('Sombra horizontal','range',l.shadowX||0,v=>l.shadowX=Number(v));sx.min=-24;sx.max=24;
   const sy=field('Sombra vertical','range',l.shadowY||0,v=>l.shadowY=Number(v));sy.min=-24;sy.max=24;
-  const positionGroup=el('section',null,editorTools);positionGroup.className='ml-control-group';el('h4','Tamaño y posición',positionGroup);const size=field('Tamaño','range',l.size,v=>l.size=Number(v));size.min=16;size.max=240;size.step=2;
+  const positionGroup=el('section',null,editorTools);positionGroup.className='ml-control-group';el('h4','Tamaño y posición',positionGroup);activeGroup=positionGroup;const size=field('Tamaño','range',l.size,v=>l.size=Number(v));size.min=16;size.max=240;size.step=2;
   field('Color del texto','color',l.color,v=>l.color=v);
   field('Alineación','select',l.align,v=>l.align=v,[['left','Izquierda'],['center','Centro'],['right','Derecha']]);
   const chkLabel=el('label','Fondo detrás del texto',editorTools),chk=el('input',null,chkLabel);chk.type='checkbox';chk.checked=l.bg;chk.onchange=()=>{l.bg=chk.checked;draw()};
