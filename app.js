@@ -31,7 +31,7 @@ function renderImageEditor(){
   });
  }
  function refresh(){
-  list.replaceChildren();state.layers.forEach((l,i)=>btn(list,(i===state.selected?'● ':'')+(l.name||'Texto')+' · '+(l.text||'').slice(0,22),()=>{state.selected=i;refresh();draw();controls()},i===state.selected?'':'muted'));controls();
+  list.replaceChildren();state.layers.forEach((l,i)=>btn(list,(i===state.selected?'● ':'')+(l.name||'Texto')+' · '+(l.text||'').slice(0,22),()=>{state.selected=i;refresh();draw();controls()},i===state.selected?'active':'muted'));controls();
  }
  function field(label,type,value,onchange,options){
   const lab=el('label',label,activeGroup);let input;
@@ -41,24 +41,69 @@ function renderImageEditor(){
  }
  const editorTools=el('div',null,tools);let activeGroup=editorTools;
  function controls(){
-  editorTools.replaceChildren();activeGroup=editorTools;const l=state.layers[state.selected];if(!l){el('p','Seleccioná una capa o agregá una nueva.',editorTools);return}
-  const textGroup=el('details',null,editorTools);textGroup.className='ml-control-group';textGroup.open=true;el('summary','Texto',textGroup);activeGroup=textGroup;field('Contenido','textarea',l.text,v=>l.text=v);
-  const typeGroup=el('details',null,editorTools);typeGroup.className='ml-control-group';el('summary','Tipografía',typeGroup);activeGroup=typeGroup;field('Fuente', 'select',l.font,v=>{l.font=v;if(v==='Bangers')document.fonts.load('600 48px Bangers').then(draw)},[['Bangers','MercadoLinks Cómic'],['Archivo Black','Archivo Black'],['Archivo','Archivo']]);
-  const italicLabel=el('label','Texto inclinado',typeGroup),italic=el('input',null,italicLabel);italic.type='checkbox';italic.checked=!!l.italic;italic.onchange=()=>{l.italic=italic.checked;draw()};
-  const outlineLabel=el('label','Contorno del texto',colorGroup),outline=el('input',null,outlineLabel);outline.type='checkbox';outline.checked=!!l.outline;outline.onchange=()=>{l.outline=outline.checked;draw()};
-  const colorGroup=el('details',null,editorTools);colorGroup.className='ml-control-group';el('summary','Colores y efectos',colorGroup);activeGroup=colorGroup;field('Color del texto','color',l.color,v=>l.color=v);field('Color del contorno','color',l.outlineColor||'#171717',v=>l.outlineColor=v);
-  const ow=field('Grosor del contorno','range',l.outlineWidth||5,v=>l.outlineWidth=Number(v));ow.min=0;ow.max=24;
-  const shadowLabel=el('label','Sombra',colorGroup),shadow=el('input',null,shadowLabel);shadow.type='checkbox';shadow.checked=!!l.shadow;shadow.onchange=()=>{l.shadow=shadow.checked;draw()};
+  editorTools.replaceChildren();
+  const l=state.layers[state.selected];
+  if(!l){el('p','Seleccioná una capa o agregá una nueva.',editorTools);return}
+
+  const textGroup=el('details',null,editorTools);
+  textGroup.className='ml-control-group';
+  textGroup.open=true;
+  el('summary','Texto',textGroup);
+  activeGroup=textGroup;
+  field('Contenido','textarea',l.text,v=>l.text=v);
+
+  const typeGroup=el('details',null,editorTools);
+  typeGroup.className='ml-control-group';
+  el('summary','Tipografía',typeGroup);
+  activeGroup=typeGroup;
+  field('Fuente','select',l.font,v=>{
+   l.font=v;
+   if(v==='Bangers')document.fonts.load('600 48px Bangers').then(draw);
+  },[['Bangers','MercadoLinks Cómic'],['Archivo Black','Archivo Black'],['Archivo','Archivo']]);
+  const italicLabel=el('label','Texto inclinado',typeGroup),italic=el('input',null,italicLabel);
+  italic.type='checkbox';italic.checked=!!l.italic;
+  italic.onchange=()=>{l.italic=italic.checked;draw()};
+
+  const colorGroup=el('details',null,editorTools);
+  colorGroup.className='ml-control-group';
+  el('summary','Colores y efectos',colorGroup);
+  activeGroup=colorGroup;
+  field('Color del texto','color',l.color,v=>l.color=v);
+  field('Color del contorno','color',l.outlineColor||'#171717',v=>l.outlineColor=v);
+  const outlineLabel=el('label','Contorno del texto',colorGroup),outline=el('input',null,outlineLabel);
+  outline.type='checkbox';outline.checked=!!l.outline;
+  outline.onchange=()=>{l.outline=outline.checked;draw()};
+  const ow=field('Grosor del contorno','range',l.outlineWidth||5,v=>l.outlineWidth=Number(v));
+  ow.min=0;ow.max=24;
+  const shadowLabel=el('label','Sombra',colorGroup),shadow=el('input',null,shadowLabel);
+  shadow.type='checkbox';shadow.checked=!!l.shadow;
+  shadow.onchange=()=>{l.shadow=shadow.checked;draw()};
   field('Color de sombra','color',l.shadowColor||'#171717',v=>l.shadowColor=v);
   const sx=field('Sombra horizontal','range',l.shadowX||0,v=>l.shadowX=Number(v));sx.min=-24;sx.max=24;
   const sy=field('Sombra vertical','range',l.shadowY||0,v=>l.shadowY=Number(v));sy.min=-24;sy.max=24;
-  const positionGroup=el('details',null,editorTools);positionGroup.className='ml-control-group';el('summary','Tamaño y posición',positionGroup);activeGroup=positionGroup;const size=field('Tamaño','range',l.size,v=>l.size=Number(v));size.min=16;size.max=240;size.step=2;
+  const bgLabel=el('label','Fondo detrás del texto',colorGroup),bg=el('input',null,bgLabel);
+  bg.type='checkbox';bg.checked=!!l.bg;
+  bg.onchange=()=>{l.bg=bg.checked;draw()};
+  field('Color del fondo','color',l.bgColor||'#171717',v=>l.bgColor=v);
+  const opacity=field('Opacidad del fondo','range',l.opacity??.86,v=>l.opacity=Number(v));
+  opacity.min=.1;opacity.max=1;opacity.step=.05;
+
+  const positionGroup=el('details',null,editorTools);
+  positionGroup.className='ml-control-group';
+  el('summary','Tamaño y posición',positionGroup);
+  activeGroup=positionGroup;
+  const size=field('Tamaño','range',l.size,v=>l.size=Number(v));
+  size.min=16;size.max=240;size.step=2;
   field('Alineación','select',l.align,v=>l.align=v,[['left','Izquierda'],['center','Centro'],['right','Derecha']]);
-  const chkLabel=el('label','Fondo detrás del texto',colorGroup),chk=el('input',null,chkLabel);chk.type='checkbox';chk.checked=l.bg;chk.onchange=()=>{l.bg=chk.checked;draw()};
-  field('Color del fondo','color',l.bgColor,v=>l.bgColor=v);const opacity=field('Opacidad del fondo','range',l.opacity??.86,v=>l.opacity=Number(v));opacity.min=.1;opacity.max=1;opacity.step=.05;
-  const x=field('Posición horizontal','range',Math.round(l.x*100),v=>l.x=Number(v)/100);x.min=0;x.max=100;
-  const y=field('Posición vertical','range',Math.round(l.y*100),v=>l.y=Number(v)/100);y.min=0;y.max=100;
-  btn(editorTools,'Eliminar capa',()=>{state.layers.splice(state.selected,1);state.selected=Math.max(0,state.selected-1);refresh();draw()},'danger');
+  const x=field('Posición horizontal','range',Math.round(l.x*100),v=>l.x=Number(v)/100);
+  x.min=0;x.max=100;
+  const y=field('Posición vertical','range',Math.round(l.y*100),v=>l.y=Number(v)/100);
+  y.min=0;y.max=100;
+  btn(editorTools,'Eliminar capa',()=>{
+   state.layers.splice(state.selected,1);
+   state.selected=Math.max(0,state.selected-1);
+   refresh();draw();
+  },'danger');
  }
  const actions=el('div',null,panel);actions.className='ml-editor-actions';
  btn(actions,'Plantilla MercadoLinks',()=>{state.layers=defaults.map(x=>({...x,opacity:.86}));state.selected=0;refresh();draw()});
