@@ -14,10 +14,10 @@ function copy(t){navigator.clipboard.writeText(t).then(()=>alert('Copiado')).cat
 const themeKey='mercadolinks-theme';const media=matchMedia('(prefers-color-scheme: dark)');let theme='auto';try{theme=localStorage.getItem(themeKey)||'auto'}catch{}if(!['auto','light','dark'].includes(theme))theme='auto';function applyTheme(){document.documentElement.dataset.theme=theme==='auto'?(media.matches?'dark':'light'):theme}applyTheme();media.addEventListener('change',applyTheme);
 
 function renderImageEditor(){
- const panel=el('article',null,main);el('p','Cargá una imagen, agregá capas de texto y arrastralas sobre el lienzo. Exportá el diseño terminado en PNG.',panel);
+ const editorRoot=el('div',null,main);editorRoot.className='ml-editor-layout';const panel=el('article',null,editorRoot);panel.className='ml-editor-preview-panel';el('p','Cargá una imagen y editá el diseño viendo cada cambio al instante.',panel);
  const upLabel=el('label','Cargar imagen',panel),up=el('input',null,upLabel);up.type='file';up.accept='image/*';
- const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1920;canvas.className='ml-editor-canvas';const ctx=canvas.getContext('2d');const preview=el('div',null,panel);preview.className='ml-canvas-wrap';preview.append(canvas);
- const tools=el('article',null,main);el('h3','Capas de texto',tools);const list=el('div',null,tools);list.className='ml-layer-list';
+ const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1920;canvas.className='ml-editor-canvas';const ctx=canvas.getContext('2d');const previewDock=el('div',null,panel);previewDock.className='ml-preview-dock';const preview=el('div',null,previewDock);preview.className='ml-canvas-wrap';preview.append(canvas);const live=el('div','Vista previa en vivo · los cambios se aplican automáticamente',previewDock);live.className='ml-live-hint';
+ const tools=el('article',null,editorRoot);tools.className='ml-editor-controls';el('h3','Capas y diseño',tools);const list=el('div',null,tools);list.className='ml-layer-list';
  const state={img:null,layers:[],selected:0,drag:false,last:null,pointers:new Map(),pinch:null};
  const defaults=[{name:'Titular',text:'¿Buscás ideas de tecnología?',x:.5,y:.12,size:82,font:'Bangers',color:'#ffe34b',align:'center',bg:false,bgColor:'#171717',outline:true,outlineColor:'#171717',outlineWidth:8,shadow:true,shadowColor:'#171717',shadowX:6,shadowY:7,italic:false},{name:'Bajada',text:'Compará opciones antes de comprar.',x:.5,y:.25,size:44,font:'Archivo',color:'#171717',align:'center',bg:false,bgColor:'#ffe34b',outline:false,outlineColor:'#171717',outlineWidth:4,shadow:false,shadowColor:'#171717',shadowX:0,shadowY:0,italic:false},{name:'CTA',text:'Mirá la selección',x:.5,y:.88,size:48,font:'Bangers',color:'#ffe34b',align:'center',bg:true,bgColor:'#171717',outline:true,outlineColor:'#171717',outlineWidth:5,shadow:true,shadowColor:'#171717',shadowX:4,shadowY:5,italic:false}];
  function draw(){
@@ -42,17 +42,17 @@ function renderImageEditor(){
  const editorTools=el('div',null,tools);
  function controls(){
   editorTools.replaceChildren();const l=state.layers[state.selected];if(!l){el('p','Seleccioná una capa o agregá una nueva.',editorTools);return}
-  field('Texto','textarea',l.text,v=>l.text=v);
-  field('Tipografía','select',l.font,v=>{l.font=v;if(v==='Bangers')document.fonts.load('600 48px Bangers').then(draw)},[['Bangers','MercadoLinks Cómic'],['Archivo Black','Archivo Black'],['Archivo','Archivo']]);
+  const textGroup=el('section',null,editorTools);textGroup.className='ml-control-group';el('h4','Contenido',textGroup);field('Texto','textarea',l.text,v=>l.text=v);
+  const typeGroup=el('section',null,editorTools);typeGroup.className='ml-control-group';el('h4','Tipografía y estilo',typeGroup);field('Tipografía','select',l.font,v=>{l.font=v;if(v==='Bangers')document.fonts.load('600 48px Bangers').then(draw)},[['Bangers','MercadoLinks Cómic'],['Archivo Black','Archivo Black'],['Archivo','Archivo']]);
   const italicLabel=el('label','Texto inclinado',editorTools),italic=el('input',null,italicLabel);italic.type='checkbox';italic.checked=!!l.italic;italic.onchange=()=>{l.italic=italic.checked;draw()};
-  const outlineLabel=el('label','Contorno negro',editorTools),outline=el('input',null,outlineLabel);outline.type='checkbox';outline.checked=!!l.outline;outline.onchange=()=>{l.outline=outline.checked;draw()};
-  field('Color del contorno','color',l.outlineColor||'#171717',v=>l.outlineColor=v);
+  const outlineLabel=el('label','Contorno del texto',editorTools),outline=el('input',null,outlineLabel);outline.type='checkbox';outline.checked=!!l.outline;outline.onchange=()=>{l.outline=outline.checked;draw()};
+  const colorGroup=el('section',null,editorTools);colorGroup.className='ml-control-group';el('h4','Colores y efectos',colorGroup);field('Color del contorno','color',l.outlineColor||'#171717',v=>l.outlineColor=v);
   const ow=field('Grosor del contorno','range',l.outlineWidth||5,v=>l.outlineWidth=Number(v));ow.min=0;ow.max=24;
   const shadowLabel=el('label','Sombra',editorTools),shadow=el('input',null,shadowLabel);shadow.type='checkbox';shadow.checked=!!l.shadow;shadow.onchange=()=>{l.shadow=shadow.checked;draw()};
   field('Color de sombra','color',l.shadowColor||'#171717',v=>l.shadowColor=v);
   const sx=field('Sombra horizontal','range',l.shadowX||0,v=>l.shadowX=Number(v));sx.min=-24;sx.max=24;
   const sy=field('Sombra vertical','range',l.shadowY||0,v=>l.shadowY=Number(v));sy.min=-24;sy.max=24;
-  const size=field('Tamaño','range',l.size,v=>l.size=Number(v));size.min=16;size.max=180;size.step=2;
+  const positionGroup=el('section',null,editorTools);positionGroup.className='ml-control-group';el('h4','Tamaño y posición',positionGroup);const size=field('Tamaño','range',l.size,v=>l.size=Number(v));size.min=16;size.max=240;size.step=2;
   field('Color del texto','color',l.color,v=>l.color=v);
   field('Alineación','select',l.align,v=>l.align=v,[['left','Izquierda'],['center','Centro'],['right','Derecha']]);
   const chkLabel=el('label','Fondo detrás del texto',editorTools),chk=el('input',null,chkLabel);chk.type='checkbox';chk.checked=l.bg;chk.onchange=()=>{l.bg=chk.checked;draw()};
