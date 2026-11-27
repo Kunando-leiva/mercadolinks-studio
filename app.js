@@ -66,8 +66,8 @@ function renderImageEditor(){
   const visualH=window.visualViewport?.height||viewportH;
   /* Reservar únicamente las barras superior e inferior; no usar el ancho del dock,
      que en Safari iOS puede devolver una medida transitoria demasiado pequeña. */
-  const maxW=Math.max(220,Math.min(visualW-72,420));
-  const maxH=Math.max(360,visualH-190);
+  const maxW=Math.max(240,Math.min(visualW-36,500));
+  const maxH=Math.max(400,visualH-145);
   const ratio=9/16;
   let w=Math.min(maxW,maxH*ratio),h=w/ratio;
   stage.style.setProperty('width',Math.round(w)+'px','important');
