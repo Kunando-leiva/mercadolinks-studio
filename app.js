@@ -60,11 +60,15 @@ function renderImageEditor(){
  ];
  if(sceneData){state.layers=[{...defaults[0],text:sceneData.headline||'',name:'Titular'},{...defaults[1],text:sceneData.supportingText||'',name:'Bajada'},{...defaults[2],text:sceneData.ctaText||'',name:'CTA'}];if(Array.isArray(sceneData.imageLayers))state.layers=sceneData.imageLayers.map((x,i)=>({...x,name:x.name||(['Titular','Bajada','CTA'][i]||'Texto nuevo')}))}
  function fitStage(){
-  /* El lienzo de trabajo es siempre vertical 9:16, aunque la foto original sea cuadrada u horizontal. */
+  const viewportW=Math.max(document.documentElement.clientWidth,window.innerWidth||0);
+  const viewportH=Math.max(document.documentElement.clientHeight,window.innerHeight||0);
+  const visualW=window.visualViewport?.width||viewportW;
+  const visualH=window.visualViewport?.height||viewportH;
+  /* Reservar únicamente las barras superior e inferior; no usar el ancho del dock,
+     que en Safari iOS puede devolver una medida transitoria demasiado pequeña. */
+  const maxW=Math.max(220,Math.min(visualW-72,420));
+  const maxH=Math.max(360,visualH-190);
   const ratio=9/16;
-  const dockRect=dock.getBoundingClientRect();
-  const maxW=Math.max(160,dockRect.width-24);
-  const maxH=Math.max(220,dockRect.height-132);
   let w=Math.min(maxW,maxH*ratio),h=w/ratio;
   stage.style.setProperty('width',Math.round(w)+'px','important');
   stage.style.setProperty('height',Math.round(h)+'px','important');
@@ -72,7 +76,7 @@ function renderImageEditor(){
  let imageEditorResizeFrame=0;
  function refitImageEditor(){
   cancelAnimationFrame(imageEditorResizeFrame);
-  imageEditorResizeFrame=requestAnimationFrame(fitStage);
+  imageEditorResizeFrame=requestAnimationFrame(()=>requestAnimationFrame(fitStage));
  }
  window.addEventListener('resize',refitImageEditor,{passive:true});
  window.addEventListener('orientationchange',refitImageEditor,{passive:true});
@@ -156,7 +160,7 @@ function renderImageEditor(){
    state.url=url;state.img=img;photo.src=url;photo.hidden=false;photo.style.display='block';photo.style.visibility='visible';photo.style.opacity='1';stage.style.backgroundImage='none';hint.hidden=true;if(sceneData){mlImageDB.put(sceneContext.postId+'-'+sceneContext.sceneIndex+'-source',file).then(()=>{sceneData.imageReady=true;save()}).catch(()=>alert('No se pudo guardar la imagen de esta escena.'))}
    /* Mantener lienzo vertical 9:16; la foto se adapta dentro del IMG sin deformarse. */
    canvas.width=1080;canvas.height=1920;
-   fitStage();draw();upload.textContent='＋ Cambiar imagen';input.value='';
+   refitImageEditor();draw();upload.textContent='＋ Cambiar imagen';input.value='';
   };
   img.onerror=()=>{URL.revokeObjectURL(url);upload.textContent='＋ Imagen';input.value='';alert('Safari no pudo decodificar el archivo. Probá guardarlo como JPEG o PNG.')};
   img.src=url;
