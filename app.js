@@ -61,12 +61,25 @@ function renderImageEditor(){
  if(sceneData){state.layers=[{...defaults[0],text:sceneData.headline||'',name:'Titular'},{...defaults[1],text:sceneData.supportingText||'',name:'Bajada'},{...defaults[2],text:sceneData.ctaText||'',name:'CTA'}];if(Array.isArray(sceneData.imageLayers))state.layers=sceneData.imageLayers.map((x,i)=>({...x,name:x.name||(['Titular','Bajada','CTA'][i]||'Texto nuevo')}))}
  function fitStage(){
   const ratio=canvas.width/Math.max(1,canvas.height);
-  const viewportW=window.visualViewport?.width||window.innerWidth;
-  const viewportH=window.visualViewport?.height||window.innerHeight;
-  const maxW=Math.max(160,viewportW-32),maxH=Math.max(220,viewportH-112);
-  let w=maxW,h=w/ratio;if(h>maxH){h=maxH;w=h*ratio}
-  stage.style.width=Math.round(w)+'px';stage.style.height=Math.round(h)+'px';
+  const dockRect=dock.getBoundingClientRect();
+  const dockStyle=getComputedStyle(dock);
+  const horizontalPadding=(parseFloat(dockStyle.paddingLeft)||0)+(parseFloat(dockStyle.paddingRight)||0);
+  const verticalPadding=(parseFloat(dockStyle.paddingTop)||0)+(parseFloat(dockStyle.paddingBottom)||0);
+  const maxW=Math.max(160,dockRect.width-horizontalPadding);
+  const maxH=Math.max(220,dockRect.height-verticalPadding);
+  let w=maxW,h=w/ratio;
+  if(h>maxH){h=maxH;w=h*ratio}
+  stage.style.width=Math.round(w)+'px';
+  stage.style.height=Math.round(h)+'px';
  }
+ let imageEditorResizeFrame=0;
+ function refitImageEditor(){
+  cancelAnimationFrame(imageEditorResizeFrame);
+  imageEditorResizeFrame=requestAnimationFrame(fitStage);
+ }
+ window.addEventListener('resize',refitImageEditor,{passive:true});
+ window.addEventListener('orientationchange',refitImageEditor,{passive:true});
+ if(window.visualViewport)window.visualViewport.addEventListener('resize',refitImageEditor,{passive:true});
  function draw(){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);
   /* La fotografía se muestra en el elemento IMG; el canvas queda reservado para las capas de texto. */
