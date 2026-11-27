@@ -31,12 +31,12 @@ const script=add('textarea',left,'ml-video-field',draft?.script||'');script.rows
 const sceneList=add('div',left,'ml-video-scenes');if(Array.isArray(draft?.scenes)){s.scenes=draft.scenes.map(x=>({...x,subtitle:String(x.narration||'')}));script.value=s.scenes.map(x=>x.narration).join(' ');paintScenes()}
 const saveDraft=button(left,'Guardar guion y prompt en la publicación',()=>{if(!draft?.id)return msg('Este video no viene de una publicación del plan semanal.',true);const ok=window.__mlStudio?.saveVideoDraft?.({id:draft.id,prompt:prompt.value,script:script.value,scenes:s.scenes});msg(ok?'Guion y prompt guardados en la publicación.':'No se encontró la publicación original.',!ok)},'ml-video-secondary');
 add('h3',right,'','4. Elegí la voz en español');
-const voiceHelp=add('p',right,'ml-video-help','Piper genera la voz directamente en este dispositivo. No envía el guion a Gemini ni consume sus tokens. La primera vez descarga el modelo de voz y luego puede reutilizarlo desde la caché.');
+const voiceHelp=add('p',right,'ml-video-help','Piper genera la voz directamente en este dispositivo, sin enviar el guion a Gemini. Daniela usa un modelo argentino de 114 MB: la primera descarga puede tardar y requiere conexión; luego el navegador puede reutilizarlo desde su caché.');
 const prefsKey='ml-video-voice-settings';
 let prefs={voice:'es_MX-ald-medium',speed:1};
 try{prefs={...prefs,...JSON.parse(localStorage.getItem(prefsKey)||'{}')}}catch{}
 const voice=add('select',right,'ml-video-control');
-[['es_MX-ald-medium','Ald · español latino (México)'],['es_ES-sharvard-medium','Sharvard · español de España']].forEach(([v,t])=>{const o=add('option',voice,'',t);o.value=v});
+[['es_MX-ald-medium','Ald · español latino (México)'],['es_ES-sharvard-medium','Sharvard · español de España'],['es_AR-daniela-high','Daniela · español argentino (alta calidad · 114 MB)']].forEach(([v,t])=>{const o=add('option',voice,'',t);o.value=v});
 voice.value=[...voice.options].some(o=>o.value===prefs.voice)?prefs.voice:'es_MX-ald-medium';
 const speedLabel=add('label',right,'ml-video-speed-label','Velocidad de previsualización (el video final usa velocidad natural)');
 const speed=add('input',speedLabel,'');speed.type='range';speed.min='.75';speed.max='1.25';speed.step='.05';speed.value=String(prefs.speed||1);
@@ -135,11 +135,17 @@ async function getPiper(){
  return piperPromise;
 }
 async function requestVoice(textValue){
- const engine=await getPiper();
- const blob=await engine.predict({text:textValue,voiceId:voice.value},progress=>{
-  const pct=Number(progress?.loaded)/Number(progress?.total)*100;
-  if(Number.isFinite(pct)&&pct>0)msg('Descargando modelo de voz… '+Math.round(pct)+'%');
- });
+ let blob;
+ if(voice.value==='es_AR-daniela-high'){
+  if(typeof window.MercadoLinksPiper?.predict!=='function')throw Error('El adaptador de voz Daniela no está disponible. Recargá la aplicación.');
+  blob=await window.MercadoLinksPiper.predict(textValue);
+ }else{
+  const engine=await getPiper();
+  blob=await engine.predict({text:textValue,voiceId:voice.value},progress=>{
+   const pct=Number(progress?.loaded)/Number(progress?.total)*100;
+   if(Number.isFinite(pct)&&pct>0)msg('Descargando modelo de voz… '+Math.round(pct)+'%');
+  });
+ }
  if(!(blob instanceof Blob)||!blob.size)throw Error('Piper no devolvió un archivo de audio válido.');
  return blob;
 }
