@@ -184,4 +184,18 @@ body:has(.ml-editor-shell) header,body:has(.ml-editor-shell) nav,body:has(.ml-ed
 .ml-video-scenes{margin:14px 0}.ml-video-scene{padding:12px;margin:9px 0;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--panel) 92%,var(--accent) 8%)}.ml-video-scene strong{display:block;margin-bottom:8px;color:var(--ink)}.ml-video-scene p{font-size:13px;line-height:1.5;overflow-wrap:anywhere}.ml-video-scene button{width:100%;margin-top:7px}
 
 .ml-video-timeline{display:flex;gap:3px;width:100%;min-height:38px;margin:10px 0}.ml-video-timeline-segment{min-width:0;display:flex;align-items:center;justify-content:center;padding:4px 2px;border-radius:6px;background:var(--accent);color:#111;font-size:10px;font-weight:800;overflow:hidden}.ml-video-scene-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.ml-video-scene-order{display:flex;gap:5px}.ml-video-mini{min-width:34px;padding:5px}.ml-video-scene label{display:block;margin:9px 0 4px;font-size:12px;font-weight:700}.ml-video-scene textarea,.ml-video-scene input{width:100%;box-sizing:border-box}
+
+/* Capas de texto individuales y textos de cada escena claramente separados */
+.ml-layer-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:7px;align-items:stretch;width:100%}
+.ml-layer-row>button:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ml-layer-row>.ml-layer-delete{background:#a52a36;color:#fff;border:0;border-radius:10px;font-size:22px;font-weight:900;padding:4px;min-height:42px}
+.ml-video-scene-copy{margin:14px 0;padding:12px;border:1px solid #d6bd35;border-radius:12px;background:color-mix(in srgb,var(--accent) 12%,var(--panel))}
+.ml-video-scene-copy>strong{display:block;margin-bottom:10px;font-size:13px;letter-spacing:.04em}
+.ml-video-scene-copy label{display:block;margin:10px 0 4px;font-size:12px;font-weight:900;letter-spacing:.04em}
+.ml-video-scene-copy input{width:100%;min-height:44px}
+.ml-video-scene-copy button{width:100%;margin:4px 0 10px;min-height:38px;font-size:12px}
+.ml-video-scene-copy label:nth-of-type(1){color:#b18a00}
+.ml-video-scene-copy label:nth-of-type(2){color:#3974b8}
+.ml-video-scene-copy label:nth-of-type(3){color:#26834e}
+@media(max-width:759px){.ml-editor-stage{max-width:none}.ml-video-scene-copy{padding:10px}}
 </style></head><body><header>MercadoLinks <small>STUDIO · Centro de operaciones</small></header><nav id="nav"></nav><main id="main"></main><script src="./video-editor.js?v=ml-scenes-30s-1" defer></script><script src="./app.js?v=ml-kokoro-1" defer></script></body></html>
