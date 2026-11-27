@@ -216,4 +216,9 @@ body:has(.ml-editor-shell) main{height:100dvh!important;min-height:100dvh!import
 .ml-preview-dock{padding:58px 12px 74px!important;}
 .ml-editor-stage{flex:none!important;max-width:none!important;max-height:none!important;}
 .ml-editor-stage>.ml-editor-photo{object-fit:contain!important;}
-</style></head><body><header>MercadoLinks <small>STUDIO · Centro de operaciones</small></header><nav id="nav"></nav><main id="main"></main><script src="./video-editor.js?v=ml-caption-drag-v3" defer></script><script src="./app.js?v=ml-img-portrait-stage-v7" defer></script></body></html>
+
+/* Ajuste definitivo del escenario: centrado en el viewport real de iPhone. */
+.ml-preview-dock{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:grid!important;place-items:center!important;padding:76px 12px 96px 54px!important;box-sizing:border-box!important;overflow:hidden!important;pointer-events:none!important;}
+.ml-editor-stage{display:block!important;flex:none!important;margin:auto!important;max-width:none!important;max-height:none!important;pointer-events:auto!important;}
+.ml-editor-stage>.ml-editor-photo{object-fit:contain!important;}
+</style></head><body><header>MercadoLinks <small>STUDIO · Centro de operaciones</small></header><nav id="nav"></nav><main id="main"></main><script src="./video-editor.js?v=ml-caption-drag-v3" defer></script><script src="./app.js?v=ml-img-viewport-stage-v8" defer></script></body></html>
