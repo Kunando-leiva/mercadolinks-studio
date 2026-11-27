@@ -204,4 +204,12 @@ body:has(.ml-editor-shell) header,body:has(.ml-editor-shell) nav,body:has(.ml-ed
 .ml-scene-copy-tools>strong{display:block;margin-bottom:10px;color:#ffe34b;font-size:13px;letter-spacing:.04em}
 .ml-scene-copy-item{margin:8px 0;font-size:12px;line-height:1.4;overflow-wrap:anywhere;color:#f4f4f4}
 .ml-scene-copy-button{width:100%;min-height:38px;margin:3px 0 8px;background:#ffe34b;color:#20232b;border:0;border-radius:9px;font-weight:800}
+
+/* Corrección de encuadre móvil: el lienzo nunca supera el viewport disponible */
+body:has(.ml-editor-shell) main{height:100dvh!important;min-height:100dvh!important}
+.ml-editor-shell{height:100dvh!important;min-height:100dvh!important;overflow:hidden!important}
+.ml-preview-dock{inset:0!important;overflow:hidden!important;padding:56px 16px 56px 48px;box-sizing:border-box}
+.ml-editor-stage{max-width:100%!important;max-height:100%!important;flex:0 1 auto!important}
+.ml-editor-photo{object-fit:contain!important;background:#171717}
+.ml-editor-canvas{object-fit:fill!important}
 </style></head><body><header>MercadoLinks <small>STUDIO · Centro de operaciones</small></header><nav id="nav"></nav><main id="main"></main><script src="./video-editor.js?v=ml-scenes-30s-1" defer></script><script src="./app.js?v=ml-kokoro-1" defer></script></body></html>
