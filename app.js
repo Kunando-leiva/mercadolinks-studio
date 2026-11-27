@@ -60,17 +60,14 @@ function renderImageEditor(){
  ];
  if(sceneData){state.layers=[{...defaults[0],text:sceneData.headline||'',name:'Titular'},{...defaults[1],text:sceneData.supportingText||'',name:'Bajada'},{...defaults[2],text:sceneData.ctaText||'',name:'CTA'}];if(Array.isArray(sceneData.imageLayers))state.layers=sceneData.imageLayers.map((x,i)=>({...x,name:x.name||(['Titular','Bajada','CTA'][i]||'Texto nuevo')}))}
  function fitStage(){
-  const ratio=canvas.width/Math.max(1,canvas.height);
+  /* El lienzo de trabajo es siempre vertical 9:16, aunque la foto original sea cuadrada u horizontal. */
+  const ratio=9/16;
   const dockRect=dock.getBoundingClientRect();
-  const dockStyle=getComputedStyle(dock);
-  const horizontalPadding=(parseFloat(dockStyle.paddingLeft)||0)+(parseFloat(dockStyle.paddingRight)||0);
-  const verticalPadding=(parseFloat(dockStyle.paddingTop)||0)+(parseFloat(dockStyle.paddingBottom)||0);
-  const maxW=Math.max(160,dockRect.width-horizontalPadding);
-  const maxH=Math.max(220,dockRect.height-verticalPadding);
-  let w=maxW,h=w/ratio;
-  if(h>maxH){h=maxH;w=h*ratio}
-  stage.style.width=Math.round(w)+'px';
-  stage.style.height=Math.round(h)+'px';
+  const maxW=Math.max(160,dockRect.width-24);
+  const maxH=Math.max(220,dockRect.height-132);
+  let w=Math.min(maxW,maxH*ratio),h=w/ratio;
+  stage.style.setProperty('width',Math.round(w)+'px','important');
+  stage.style.setProperty('height',Math.round(h)+'px','important');
  }
  let imageEditorResizeFrame=0;
  function refitImageEditor(){
@@ -157,9 +154,8 @@ function renderImageEditor(){
   img.onload=()=>{
    if(state.url)URL.revokeObjectURL(state.url);
    state.url=url;state.img=img;photo.src=url;photo.hidden=false;photo.style.display='block';photo.style.visibility='visible';photo.style.opacity='1';stage.style.backgroundImage='none';hint.hidden=true;if(sceneData){mlImageDB.put(sceneContext.postId+'-'+sceneContext.sceneIndex+'-source',file).then(()=>{sceneData.imageReady=true;save()}).catch(()=>alert('No se pudo guardar la imagen de esta escena.'))}
-   const max=1800,ratio=img.naturalWidth/img.naturalHeight;
-   canvas.width=ratio>=1?max:Math.max(1,Math.round(max*ratio));
-   canvas.height=ratio>=1?Math.max(1,Math.round(max/ratio)):max;
+   /* Mantener lienzo vertical 9:16; la foto se adapta dentro del IMG sin deformarse. */
+   canvas.width=1080;canvas.height=1920;
    fitStage();draw();upload.textContent='＋ Cambiar imagen';input.value='';
   };
   img.onerror=()=>{URL.revokeObjectURL(url);upload.textContent='＋ Imagen';input.value='';alert('Safari no pudo decodificar el archivo. Probá guardarlo como JPEG o PNG.')};
