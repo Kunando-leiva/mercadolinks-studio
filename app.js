@@ -47,15 +47,17 @@ function renderImageEditor(){
  const menu=btn(panel,'☰ Herramientas',()=>root.classList.toggle('menu-open'),'ml-menu-toggle');
  const tools=el('aside',null,root);tools.className='ml-editor-controls';
  const head=el('div',null,tools);head.className='ml-tools-head';el('strong','Editar diseño',head);btn(head,'✕',()=>root.classList.remove('menu-open'),'ml-close-menu');
- const sceneCopyBox=sceneData?el('section',null,tools):null;if(sceneCopyBox){sceneCopyBox.className='ml-scene-copy-tools';el('strong','TEXTOS DE ESTA ESCENA',sceneCopyBox);[['TITULAR',sceneData.headline],['BAJADA',sceneData.supportingText],['CTA',sceneData.ctaText]].forEach(([label,value])=>{const p=el('p',label+': '+(value||''),sceneCopyBox);p.className='ml-scene-copy-item';btn(sceneCopyBox,'Copiar '+label.toLowerCase(),()=>copy(value||''),'ml-scene-copy-button')})}const layersBox=el('div',null,tools);layersBox.className='ml-layer-list';
+ const sceneContext=window.__mlImageScene||null;const scenePost=sceneContext?db.posts.find(p=>p.id===sceneContext.postId):null;const sceneData=scenePost?.videoScenes?.[sceneContext.sceneIndex]||null;
+ const sceneCopyBox=sceneData?el('section',null,tools):null;if(sceneCopyBox){sceneCopyBox.className='ml-scene-copy-tools';el('strong','TEXTOS DE ESTA ESCENA',sceneCopyBox);[['TITULAR',sceneData.headline],['BAJADA',sceneData.supportingText],['CTA',sceneData.ctaText]].forEach(([label,value])=>{const p=el('p',label+': '+(value||''),sceneCopyBox);p.className='ml-scene-copy-item';btn(sceneCopyBox,'Copiar '+label.toLowerCase(),()=>copy(state.layers[['TITULAR','BAJADA','CTA'].indexOf(label)]?.text||value||''),'ml-scene-copy-button')})}const layersBox=el('div',null,tools);layersBox.className='ml-layer-list';
  const editorTools=el('div',null,tools);
  const actions=el('div',null,panel);actions.className='ml-editor-actions';
- const sceneContext=window.__mlImageScene||null;const scenePost=sceneContext?db.posts.find(p=>p.id===sceneContext.postId):null;const sceneData=scenePost?.videoScenes?.[sceneContext.sceneIndex]||null;const state={img:null,url:null,layers:sceneData?[{...defaults[0],text:sceneData.headline||''},{...defaults[1],text:sceneData.supportingText||''},{...defaults[2],text:sceneData.ctaText||''}]:[],selected:0,drag:false,last:null,pointers:new Map(),pinch:null};
+ const state={img:null,url:null,layers:[],selected:0,drag:false,last:null,pointers:new Map(),pinch:null};
  const defaults=[
  {name:'Titular',text:'¿Buscás ideas de tecnología?',x:.5,y:.12,size:82,font:'Bangers',color:'#ffe34b',align:'center',bg:false,bgColor:'#171717',outline:true,outlineColor:'#171717',outlineWidth:8,shadow:true,shadowColor:'#171717',shadowX:6,shadowY:7,italic:false},
  {name:'Bajada',text:'Compará opciones antes de comprar.',x:.5,y:.25,size:44,font:'Archivo',color:'#171717',align:'center',bg:false,bgColor:'#ffe34b',outline:false,outlineColor:'#171717',outlineWidth:4,shadow:false,shadowColor:'#171717',shadowX:0,shadowY:0,italic:false},
  {name:'CTA',text:'Mirá la selección',x:.5,y:.88,size:48,font:'Bangers',color:'#ffe34b',align:'center',bg:true,bgColor:'#171717',outline:true,outlineColor:'#171717',outlineWidth:5,shadow:true,shadowColor:'#171717',shadowX:4,shadowY:5,italic:false}
  ];
+ if(sceneData){state.layers=[{...defaults[0],text:sceneData.headline||''},{...defaults[1],text:sceneData.supportingText||''},{...defaults[2],text:sceneData.ctaText||''}];if(Array.isArray(sceneData.imageLayers))state.layers=sceneData.imageLayers.map(x=>({...x}))}
  function fitStage(){
   const ratio=canvas.width/Math.max(1,canvas.height);
   const viewportW=window.visualViewport?.width||window.innerWidth;
