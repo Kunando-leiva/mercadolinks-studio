@@ -92,7 +92,7 @@ function renderImageEditor(){
   if(type==='select'){inputEl=el('select',null,lab);options.forEach(([v,t])=>{const o=el('option',t,inputEl);o.value=v})}
   else if(type==='textarea')inputEl=el('textarea',null,lab);
   else{inputEl=el('input',null,lab);inputEl.type=type}
-  inputEl.value=value;inputEl.oninput=()=>{change(type==='range'?Number(inputEl.value):inputEl.value);draw()};
+  inputEl.value=value;inputEl.oninput=()=>{change(type==='range'?Number(inputEl.value):inputEl.value);draw();persistSceneState()};
   return inputEl;
  }
  function group(title,open=false){const d=el('details',null,editorTools);d.className='ml-control-group';d.open=open;el('summary',title,d);return d}
@@ -168,7 +168,7 @@ function renderImageEditor(){
   l.x=Math.max(.02,Math.min(.98,l.x+(p.x-state.last.x)/canvas.width));
   l.y=Math.max(.02,Math.min(.98,l.y+(p.y-state.last.y)/canvas.height));state.last=p;draw();
  },{passive:false});
- function release(e){state.pointers.delete(e.pointerId);if(state.pointers.size<2)state.pinch=null;if(!state.pointers.size){state.drag=false;state.last=null}}
+ function release(e){state.pointers.delete(e.pointerId);if(state.pointers.size<2)state.pinch=null;if(!state.pointers.size){state.drag=false;state.last=null;persistSceneState()}}
  canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);canvas.addEventListener('lostpointercapture',release);
  window.addEventListener('resize',fitStage,{passive:true});
  fitStage();refresh();document.fonts.load('600 48px Bangers').then(draw);if(sceneData){mlImageDB.get(sceneContext.postId+'-'+sceneContext.sceneIndex+'-source').then(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),img=new Image();img.onload=()=>{state.url=url;state.img=img;photo.src=url;photo.hidden=false;hint.hidden=true;const max=1800,ratio=img.naturalWidth/img.naturalHeight;canvas.width=ratio>=1?max:Math.max(1,Math.round(max*ratio));canvas.height=ratio>=1?Math.max(1,Math.round(max/ratio)):max;fitStage();draw();upload.textContent='＋ Cambiar imagen'};img.src=url}).catch(()=>{});if(Array.isArray(sceneData.imageLayers)){state.layers=sceneData.imageLayers.map(x=>({...x}));state.selected=Math.max(0,state.layers.length-1);refresh()}}
