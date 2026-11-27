@@ -68,6 +68,7 @@ function renderImageEditor(){
  }
  function draw(){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(state.img&&state.img.complete&&state.img.naturalWidth>0){ctx.drawImage(state.img,0,0,canvas.width,canvas.height)}
   state.layers.forEach((l,i)=>{
    ctx.save();
    ctx.font=(l.italic?'italic ':'')+(l.font==='Archivo Black'?'900 ':'600 ')+l.size+'px "'+l.font+'", Impact, "Arial Black", sans-serif';
@@ -131,7 +132,7 @@ function renderImageEditor(){
  addActions('Exportar PNG',()=>{
   if(!state.img){alert('Primero cargá una imagen.');return}
   const outCanvas=document.createElement('canvas');outCanvas.width=canvas.width;outCanvas.height=canvas.height;
-  const out=outCanvas.getContext('2d');out.drawImage(state.img,0,0,outCanvas.width,outCanvas.height);out.drawImage(canvas,0,0);
+  const out=outCanvas.getContext('2d');out.drawImage(canvas,0,0);
   outCanvas.toBlob(blob=>{if(!blob){alert('No se pudo exportar.');return}if(sceneData&&scenePost){mlImageDB.put(sceneContext.postId+'-'+sceneContext.sceneIndex+'-final',blob).then(()=>{sceneData.imageReady=true;sceneData.finalImageReady=true;save();alert('Diseño guardado en esta escena. También podés descargar el PNG.')}).catch(()=>alert('No se pudo guardar el diseño.'))}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='mercadolinks-escena-'+(sceneContext?sceneContext.sceneIndex+1:'imagen')+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)},'image/png');
  });
  input.onchange=()=>{
