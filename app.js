@@ -81,7 +81,7 @@ function renderImageEditor(){
  window.addEventListener('resize',refitImageEditor,{passive:true});
  window.addEventListener('orientationchange',refitImageEditor,{passive:true});
  if(window.visualViewport)window.visualViewport.addEventListener('resize',refitImageEditor,{passive:true});
- function draw(){
+ function draw(showSelection=true){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);
   /* La fotografía se muestra en el elemento IMG; el canvas queda reservado para las capas de texto. */
   state.layers.forEach((l,i)=>{
@@ -101,7 +101,7 @@ function renderImageEditor(){
    ctx.fillStyle=l.color;
    lines.forEach((t,j)=>{const tx=l.align==='left'?left+pad:l.align==='right'?left+width-pad:x,ty=y+pad+j*lh;if(l.outline){ctx.lineWidth=Number(l.outlineWidth||5);ctx.strokeStyle=l.outlineColor||'#171717';ctx.strokeText(t,tx,ty)}ctx.fillText(t,tx,ty)});
    ctx.shadowColor='transparent';ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
-   if(i===state.selected){ctx.strokeStyle='#1685ff';ctx.lineWidth=5;ctx.setLineDash([12,8]);ctx.strokeRect(left-8,y-8,width+16,height+16)}
+   if(showSelection&&i===state.selected){ctx.strokeStyle='#1685ff';ctx.lineWidth=5;ctx.setLineDash([12,8]);ctx.strokeRect(left-8,y-8,width+16,height+16)}
    ctx.restore();
   });
  }
@@ -147,7 +147,16 @@ function renderImageEditor(){
  addActions('Exportar PNG',()=>{
   if(!state.img){alert('Primero cargá una imagen.');return}
   const outCanvas=document.createElement('canvas');outCanvas.width=canvas.width;outCanvas.height=canvas.height;
-  const out=outCanvas.getContext('2d');out.drawImage(canvas,0,0);
+  const out=outCanvas.getContext('2d');
+  /* Componer la foto como se ve en la vista previa: fondo oscuro + imagen completa en 9:16. */
+  out.fillStyle='#171717';out.fillRect(0,0,outCanvas.width,outCanvas.height);
+  const iw=state.img.naturalWidth||state.img.width,ih=state.img.naturalHeight||state.img.height;
+  const scale=Math.min(outCanvas.width/iw,outCanvas.height/ih);
+  const dw=iw*scale,dh=ih*scale,dx=(outCanvas.width-dw)/2,dy=(outCanvas.height-dh)/2;
+  out.drawImage(state.img,dx,dy,dw,dh);
+  draw(false);
+  out.drawImage(canvas,0,0);
+  draw(true);
   outCanvas.toBlob(blob=>{if(!blob){alert('No se pudo exportar.');return}if(sceneData&&scenePost){mlImageDB.put(sceneContext.postId+'-'+sceneContext.sceneIndex+'-final',blob).then(()=>{sceneData.imageReady=true;sceneData.finalImageReady=true;save();alert('Diseño guardado en esta escena. También podés descargar el PNG.')}).catch(()=>alert('No se pudo guardar el diseño.'))}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='mercadolinks-escena-'+(sceneContext?sceneContext.sceneIndex+1:'imagen')+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)},'image/png');
  });
  input.onchange=()=>{
