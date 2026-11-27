@@ -35,7 +35,7 @@ function renderImageEditor(){
  const root=el('div',null,main);root.className='ml-editor-shell';
  const panel=el('section',null,root);panel.className='ml-editor-preview-panel';
  const top=el('div',null,panel);top.className='ml-editor-topbar';
- btn(top,'‹ Volver',()=>{persistSceneState();page=sceneContext?'Calendario':'Inicio';render()},'ml-back-button');
+ btn(top,'‹ Volver',()=>{persistSceneState();if(sceneContext)window.__mlImageScene=null;page=sceneContext?'Calendario':'Inicio';render()},'ml-back-button');
  const input=el('input',null,top);input.type='file';input.accept='image/jpeg,image/png,image/webp,image/gif';input.hidden=true;
  const upload=btn(top,'＋ Imagen',()=>input.click(),'ml-upload-button');
  const dock=el('div',null,panel);dock.className='ml-preview-dock';
@@ -57,12 +57,12 @@ function renderImageEditor(){
  {name:'Bajada',text:'Compará opciones antes de comprar.',x:.5,y:.25,size:44,font:'Archivo',color:'#171717',align:'center',bg:false,bgColor:'#ffe34b',outline:false,outlineColor:'#171717',outlineWidth:4,shadow:false,shadowColor:'#171717',shadowX:0,shadowY:0,italic:false},
  {name:'CTA',text:'Mirá la selección',x:.5,y:.88,size:48,font:'Bangers',color:'#ffe34b',align:'center',bg:true,bgColor:'#171717',outline:true,outlineColor:'#171717',outlineWidth:5,shadow:true,shadowColor:'#171717',shadowX:4,shadowY:5,italic:false}
  ];
- if(sceneData){state.layers=[{...defaults[0],text:sceneData.headline||''},{...defaults[1],text:sceneData.supportingText||''},{...defaults[2],text:sceneData.ctaText||''}];if(Array.isArray(sceneData.imageLayers))state.layers=sceneData.imageLayers.map(x=>({...x}))}
+ if(sceneData){state.layers=[{...defaults[0],text:sceneData.headline||'',name:'Titular'},{...defaults[1],text:sceneData.supportingText||'',name:'Bajada'},{...defaults[2],text:sceneData.ctaText||'',name:'CTA'}];if(Array.isArray(sceneData.imageLayers))state.layers=sceneData.imageLayers.map(x=>({...x}))}
  function fitStage(){
   const ratio=canvas.width/Math.max(1,canvas.height);
   const viewportW=window.visualViewport?.width||window.innerWidth;
   const viewportH=window.visualViewport?.height||window.innerHeight;
-  const maxW=Math.max(160,viewportW*1.1),maxH=Math.max(220,viewportH-12);
+  const maxW=Math.max(160,viewportW-32),maxH=Math.max(220,viewportH-112);
   let w=maxW,h=w/ratio;if(h>maxH){h=maxH;w=h*ratio}
   stage.style.width=Math.round(w)+'px';stage.style.height=Math.round(h)+'px';
  }
@@ -118,7 +118,7 @@ function renderImageEditor(){
   const y=field(g,'Posición vertical','range',Math.round(l.y*100),v=>l.y=v/100);y.min=0;y.max=100;
   btn(editorTools,'Eliminar capa',()=>{state.layers.splice(state.selected,1);state.selected=Math.max(0,state.selected-1);refresh()},'danger');
  }
- function persistSceneState(){if(!sceneData||!scenePost)return;sceneData.headline=state.layers[0]?.text||'';sceneData.supportingText=state.layers[1]?.text||'';sceneData.ctaText=state.layers[2]?.text||'';sceneData.imageLayers=state.layers.map(x=>({...x}));save()}
+ function persistSceneState(){if(!sceneData||!scenePost)return;const named=state.layers.filter(x=>['Titular','Bajada','CTA'].includes(x.name));sceneData.headline=named.find(x=>x.name==='Titular')?.text||'';sceneData.supportingText=named.find(x=>x.name==='Bajada')?.text||'';sceneData.ctaText=named.find(x=>x.name==='CTA')?.text||'';sceneData.imageLayers=state.layers.map(x=>({...x}));save()}
  function refresh(){
   layersBox.replaceChildren();
   state.layers.forEach((l,i)=>{const row=el('div',null,layersBox);row.className='ml-layer-row';btn(row,(i===state.selected?'● ':'')+(l.name||'Texto')+' · '+(l.text||'').slice(0,22),()=>{state.selected=i;refresh()},i===state.selected?'active':'muted');btn(row,'×',()=>{state.layers.splice(i,1);state.selected=state.layers.length?Math.min(i,state.layers.length-1):-1;refresh()},'ml-layer-delete')});
