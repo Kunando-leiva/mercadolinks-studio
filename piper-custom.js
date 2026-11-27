@@ -3,7 +3,7 @@
 'use strict';
 const MODEL='https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_AR/daniela/high/es_AR-daniela-high.onnx';
 const CONFIG='https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_AR/daniela/high/es_AR-daniela-high.onnx.json';
-const WASM_BASE='https://cdn.jsdelivr.net/gh/diffusionstudio/piper-wasm@main/build/';
+const WASM_BASE='https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/';
 const PH={pad:'_',bos:'^',eos:'$',interspersePad:true,addBos:true,addEos:true};
 let phonemizerPromise=null,enginePromise=null;
 function status(message){window.dispatchEvent(new CustomEvent('ml-piper-status',{detail:message}));}
