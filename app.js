@@ -259,8 +259,9 @@ function make(){
   const campaignDirection=isCampaign?'CAMPAÑA: '+campaignName+'. ETAPA: '+phase+'. DIRECCIÓN: '+guidance+'. ':'CONTENIDO DIARIO: '+theme+'. '
   const cta=platform?'Tocá el sticker para explorar la selección.':'Mirá las opciones en el enlace y compará con calma.';
   const postText='['+(isCampaign?campaignName+' · '+phase:'Contenido diario · '+theme)+']\n'+hook+'\n'+body+'\n'+cta+'\n'+(platform?'':(url||'[Agregar enlace afiliado verificado]')+'\n')+'Enlace de afiliado.'+(platform?'\n#MercadoLinks #Recomendaciones #ComprasInteligentes':'');
+  const spokenTitle=String(title).trim().split(/\s+/).slice(0,3).join(' ');
   const spoken=[
-   'Si estás buscando '+title+', no te quedes solo con la primera impresión.',
+   'Si estás buscando '+spokenTitle+', no te quedes solo con la primera impresión.',
    'Pensá para qué lo necesitás y qué características son importantes para vos.',
    'Después, compará alternativas y revisá la información disponible antes de decidir.',
    'En MercadoLinks reunimos opciones para que explores con calma.',
