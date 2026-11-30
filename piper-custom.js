@@ -29,7 +29,7 @@ async function fetchModel(url,label){
  const total=Number(response.headers.get('content-length'))||0;
  if(!response.body?.getReader)return response.arrayBuffer();
  const reader=response.body.getReader(),parts=[];let loaded=0;
- while(true){const part=await reader.read();if(part.done)break;parts.push(part.value);loaded+=part.value.length;if(total)status('Descargando '+label+'… '+Math.round(loaded/total*100)+'%')}
+ while(true){const part=await reader.read();if(part.done)break;parts.push(part.value);loaded+=part.value.length;status(total?'Descargando '+label+'… '+Math.round(loaded/total*100)+'%':'Descargando '+label+'… '+(loaded/1048576).toFixed(1)+' MB')}
  const bytes=new Uint8Array(loaded);let offset=0;for(const part of parts){bytes.set(part,offset);offset+=part.length}return bytes.buffer;
 }
 async function createEngine(){
