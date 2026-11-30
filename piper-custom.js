@@ -6,6 +6,58 @@ const CONFIG='https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_AR/
 const WASM_BASE='https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/';
 const PH={pad:'_',bos:'^',eos:'$',interspersePad:true,addBos:true,addEos:true};
 let phonemizerPromise=null,enginePromise=null;
+const CACHE_DB='mercadolinks-voice-cache',CACHE_STORE='models',CACHE_KEY='daniela-es-ar-high-v2';
+let cacheDbPromise=null;
+function openCache(){
+ if(!('indexedDB' in window))return Promise.reject(Error('IndexedDB no está disponible en este navegador.'));
+ if(!cacheDbPromise)cacheDbPromise=new Promise((resolve,reject)=>{
+  const req=indexedDB.open(CACHE_DB,1);
+  req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(CACHE_STORE))req.result.createObjectStore(CACHE_STORE)};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||Error('No se pudo abrir el almacenamiento local.'));
+ });
+ return cacheDbPromise;
+}
+async function readCachedModel(){
+ try{
+  const db=await openCache();
+  return await new Promise((resolve,reject)=>{
+   const tx=db.transaction(CACHE_STORE,'readonly'),req=tx.objectStore(CACHE_STORE).get(CACHE_KEY);
+   req.onsuccess=()=>{const value=req.result;resolve(value instanceof ArrayBuffer&&value.byteLength>10*1024*1024?value:null)};
+   req.onerror=()=>reject(req.error);
+  });
+ }catch(error){console.warn('[MercadoLinks] No se pudo leer la voz guardada:',error);return null}
+}
+async function saveCachedModel(bytes){
+ try{
+  const db=await openCache(),copy=bytes.slice(0);
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction(CACHE_STORE,'readwrite');tx.objectStore(CACHE_STORE).put(copy,CACHE_KEY);
+   tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||Error('No se pudo guardar el modelo.'));
+   tx.onabort=()=>reject(tx.error||Error('Se canceló el guardado del modelo.'));
+  });
+  status('Daniela quedó instalada en este dispositivo. La próxima vez no hará falta descargarla.');
+  return true;
+ }catch(error){console.warn('[MercadoLinks] No se pudo guardar la voz:',error);status('Voz descargada, pero el navegador no pudo guardarla. Puede volver a descargarse en otro uso.');return false}
+}
+async function getCacheStatus(){
+ const bytes=await readCachedModel();return {installed:!!bytes,size:bytes?.byteLength||0};
+}
+async function clearCache(){
+ try{const db=await openCache();await new Promise((resolve,reject)=>{
+  const tx=db.transaction(CACHE_STORE,'readwrite');tx.objectStore(CACHE_STORE).delete(CACHE_KEY);
+  tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
+ });enginePromise=null;return true}catch(error){console.warn('[MercadoLinks] No se pudo borrar la voz guardada:',error);return false}
+}
+async function loadModel(){
+ const cached=await readCachedModel();
+ if(cached){status('Daniela ya está instalada. Cargando el modelo guardado en este dispositivo…');return cached}
+ status('Primera instalación de Daniela: descargando el modelo de voz (114 MB)…');
+ const bytes=await fetchModel(MODEL,'modelo de voz Daniela (114 MB)');
+ status('Descarga completa. Guardando Daniela para próximos usos…');
+ await saveCachedModel(bytes);
+ return bytes;
+}
+
 function status(message){window.dispatchEvent(new CustomEvent('ml-piper-status',{detail:message}));}
 function getPhonemizer(){
  if(!phonemizerPromise)phonemizerPromise=(async()=>{
@@ -44,7 +96,7 @@ async function createEngine(){
  window.ort.env.wasm.numThreads=1;
  status('Preparando pronunciación en español argentino…');
  const cfgPromise=fetch(CONFIG,{mode:'cors',cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('No se pudo descargar la configuración de Daniela.');return r.json()});
- const modelPromise=fetchModel(MODEL,'modelo de voz Daniela (114 MB)');
+ const modelPromise=loadModel();
  const [cfg,modelBytes]=await Promise.all([cfgPromise,modelPromise]);
  status('Inicializando modelo neuronal Daniela…');
  const session=await window.ort.InferenceSession.create(modelBytes,{executionProviders:['wasm']});
@@ -78,5 +130,5 @@ async function predict(text){
  const engine=await enginePromise;status('Generando voz argentina en este dispositivo…');
  const pcm=await engine.speak(text);if(!pcm.length)throw Error('Daniela no generó audio.');status('Voz Daniela lista.');return toWav(pcm,engine.sampleRate);
 }
-window.MercadoLinksPiper={predict,reset(){enginePromise=null;phonemizerPromise=null}};
+window.MercadoLinksPiper={predict,getCacheStatus,clearCache,reset(){enginePromise=null;phonemizerPromise=null}};
 })();
