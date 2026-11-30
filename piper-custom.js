@@ -24,13 +24,19 @@ function getPhonemizer(){
 }
 async function fetchModel(url,label){
  status('Descargando '+label+'…');
- const response=await fetch(url,{mode:'cors',cache:'force-cache'});
- if(!response.ok)throw Error('No se pudo descargar '+label+' (HTTP '+response.status+').');
- const total=Number(response.headers.get('content-length'))||0;
- if(!response.body?.getReader)return response.arrayBuffer();
- const reader=response.body.getReader(),parts=[];let loaded=0;
- while(true){const part=await reader.read();if(part.done)break;parts.push(part.value);loaded+=part.value.length;status(total?'Descargando '+label+'… '+Math.round(loaded/total*100)+'%':'Descargando '+label+'… '+(loaded/1048576).toFixed(1)+' MB')}
- const bytes=new Uint8Array(loaded);let offset=0;for(const part of parts){bytes.set(part,offset);offset+=part.length}return bytes.buffer;
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),360000);
+ try{
+  const response=await fetch(url,{mode:'cors',cache:'force-cache',signal:controller.signal});
+  if(!response.ok)throw Error('No se pudo descargar '+label+' (HTTP '+response.status+').');
+  const total=Number(response.headers.get('content-length'))||0;
+  if(!response.body?.getReader)return await response.arrayBuffer();
+  const reader=response.body.getReader(),parts=[];let loaded=0;
+  while(true){const part=await reader.read();if(part.done)break;parts.push(part.value);loaded+=part.value.length;status(total?'Descargando '+label+'… '+Math.round(loaded/total*100)+'%':'Descargando '+label+'… '+(loaded/1048576).toFixed(1)+' MB')}
+  const bytes=new Uint8Array(loaded);let offset=0;for(const part of parts){bytes.set(part,offset);offset+=part.length}return bytes.buffer;
+ }catch(error){
+  if(error?.name==='AbortError')throw Error('La descarga del modelo de voz superó los 6 minutos. Revisá la conexión e intentá nuevamente.');
+  throw error;
+ }finally{clearTimeout(timeout)}
 }
 async function createEngine(){
  if(!window.ort?.InferenceSession)throw Error('ONNX Runtime Web no está disponible.');
