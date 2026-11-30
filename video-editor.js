@@ -172,9 +172,10 @@ let piperPromise=null;
 async function getPiper(){
  if(!piperPromise){
   piperPromise=(async()=>{
-   msg('Preparando el motor Piper en el dispositivo. La primera descarga puede tardar…');
+   msg('Cargando el motor Piper para la voz seleccionada…');
    const mod=await import('https://cdn.jsdelivr.net/npm/@diffusionstudio/vits-web@1.0.3/+esm');
    if(typeof mod.predict!=='function'||typeof mod.voices!=='function')throw Error('No se pudo inicializar el motor Piper para navegador.');
+   msg('Motor Piper cargado. Verificando el catálogo de voces…');
    const catalog=await mod.voices();
    const ids=Array.isArray(catalog)?catalog.map(x=>typeof x==='string'?x:x?.key||x?.id).filter(Boolean):Object.keys(catalog||{});
    const required=['es_MX-ald-medium','es_ES-sharvard-medium'];
@@ -190,7 +191,9 @@ async function requestVoice(textValue){
   if(typeof window.MercadoLinksPiper?.predict!=='function')throw Error('El adaptador de voz Daniela no está disponible. Recargá la aplicación.');
   blob=await window.MercadoLinksPiper.predict(textValue);
  }else{
+  msg('Preparando la voz '+voice.options[voice.selectedIndex]?.text+'…');
   const engine=await getPiper();
+  msg('Generando audio con el modelo local…');
   blob=await engine.predict({text:textValue,voiceId:voice.value},progress=>{
    const pct=Number(progress?.loaded)/Number(progress?.total)*100;
    if(Number.isFinite(pct)&&pct>0)msg('Descargando modelo de voz… '+Math.round(pct)+'%');
