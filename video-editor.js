@@ -31,7 +31,24 @@ const script=add('textarea',left,'ml-video-field',draft?.script||'');script.rows
 const sceneList=add('div',left,'ml-video-scenes');if(Array.isArray(draft?.scenes)){s.scenes=draft.scenes.map(x=>({...x,subtitle:String(x.narration||'')}));script.value=s.scenes.map(x=>x.narration).join(' ');paintScenes()}
 const saveDraft=button(left,'Guardar guion y prompt en la publicación',()=>{if(!draft?.id)return msg('Este video no viene de una publicación del plan semanal.',true);const ok=window.__mlStudio?.saveVideoDraft?.({id:draft.id,prompt:prompt.value,script:script.value,scenes:s.scenes});msg(ok?'Guion y prompt guardados en la publicación.':'No se encontró la publicación original.',!ok)},'ml-video-secondary');
 add('h3',right,'','4. Elegí la voz en español');
-const voiceHelp=add('p',right,'ml-video-help','Piper genera la voz directamente en este dispositivo, sin enviar el guion a Gemini. Daniela usa un modelo argentino de 114 MB: la primera descarga puede tardar y requiere conexión; luego el navegador puede reutilizarlo desde su caché.');
+const voiceHelp=add('p',right,'ml-video-help','Piper genera la voz directamente en este dispositivo, sin enviar el guion a Gemini. Daniela se descarga una sola vez y queda guardada en este iPhone para los próximos usos.'); 
+const cacheInfo=add('div',right,'ml-video-cache-info','Comprobando si Daniela está instalada en este dispositivo…');
+const cacheActions=add('div',right,'ml-video-cache-actions');
+const reinstall=button(cacheActions,'Borrar voz guardada y volver a instalar',async()=>{
+ if(!window.MercadoLinksPiper?.clearCache)return msg('El motor de Daniela todavía no está disponible.',true);
+ reinstall.disabled=true;cacheInfo.textContent='Eliminando la copia local de Daniela…';
+ const ok=await window.MercadoLinksPiper.clearCache();reinstall.disabled=false;
+ cacheInfo.textContent=ok?'Daniela se quitó del almacenamiento local. Se descargará nuevamente cuando la uses.':'No se pudo borrar la copia local.';
+ msg(cacheInfo.textContent,!ok);
+},'ml-video-secondary');
+reinstall.hidden=true;
+async function refreshVoiceCache(){
+ if(voice.value!=='es_AR-daniela-high'){cacheInfo.textContent='La voz seleccionada no requiere el modelo de Daniela.';reinstall.hidden=true;return}
+ if(!window.MercadoLinksPiper?.getCacheStatus){cacheInfo.textContent='El almacenamiento de voz se comprobará al cargar el motor.';return}
+ try{const info=await window.MercadoLinksPiper.getCacheStatus();cacheInfo.textContent=info.installed?'✓ Daniela está instalada en este dispositivo. No necesitás descargarla otra vez.':'Daniela todavía no está instalada. La primera generación descargará aproximadamente 114 MB.';reinstall.hidden=!info.installed}
+ catch{cacheInfo.textContent='No se pudo comprobar el almacenamiento local. La voz se descargará si hace falta.'}
+}
+refreshVoiceCache();
 const prefsKey='ml-video-voice-settings';
 let prefs={voice:'es_MX-ald-medium',speed:1};
 try{prefs={...prefs,...JSON.parse(localStorage.getItem(prefsKey)||'{}')}}catch{}
@@ -42,7 +59,7 @@ const speedLabel=add('label',right,'ml-video-speed-label','Velocidad de previsua
 const speed=add('input',speedLabel,'');speed.type='range';speed.min='.75';speed.max='1.25';speed.step='.05';speed.value=String(prefs.speed||1);
 const speedValue=add('span',speedLabel,'ml-video-speed-value',Number(speed.value).toFixed(2)+'×');
 function savePrefs(){prefs={voice:voice.value,speed:Number(speed.value)};try{localStorage.setItem(prefsKey,JSON.stringify(prefs))}catch{}}
-voice.onchange=()=>{savePrefs();invalidateAudio();msg('Cambiaste la voz. Generá nuevamente la narración para aplicar esta selección.')};speed.oninput=()=>{speedValue.textContent=Number(speed.value).toFixed(2)+'×';if(!audio.hidden)audio.playbackRate=Number(speed.value);savePrefs()};
+voice.onchange=()=>{savePrefs();invalidateAudio();refreshVoiceCache();msg('Cambiaste la voz. Generá nuevamente la narración para aplicar esta selección.')};speed.oninput=()=>{speedValue.textContent=Number(speed.value).toFixed(2)+'×';if(!audio.hidden)audio.playbackRate=Number(speed.value);savePrefs()};
 const test=button(right,'▶ Probar esta voz',()=>testVoice(),'ml-video-secondary');
 const stop=button(right,'■ Detener prueba',()=>{audio.pause();audio.currentTime=0;msg('Prueba de voz detenida.')},'ml-video-secondary');
 add('h3',right,'','5. Generar narración');
