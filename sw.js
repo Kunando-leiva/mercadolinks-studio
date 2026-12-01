@@ -1,6 +1,14 @@
 /* MercadoLinks Studio · offline-first service worker */
 const SHELL_CACHE='ml-studio-shell-v56';
 const RUNTIME_CACHE='ml-studio-runtime-v56';
+const EXTERNAL_PRECACHE=[
+ 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/ort.min.js',
+ 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/ort-wasm-simd-threaded.wasm',
+ 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/ort-wasm.wasm',
+ 'https://cdn.jsdelivr.net/gh/diffusionstudio/piper-wasm@main/build/piper_phonemize.js',
+ 'https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize.wasm',
+ 'https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_AR/daniela/high/es_AR-daniela-high.onnx.json'
+];
 const SHELL=[
  './','./index.html','./app.js?v=ml-img-export-photo-v10',
  './video-editor.js?v=daniela-piper-v1','./piper-custom.js?v=daniela-v1',
@@ -10,6 +18,8 @@ self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
   const cache=await caches.open(SHELL_CACHE);
   await cache.addAll(SHELL);
+  const runtime=await caches.open(RUNTIME_CACHE);
+  await Promise.allSettled(EXTERNAL_PRECACHE.map(async url=>{const response=await fetch(url,{mode:'cors'});if(response.ok)await runtime.put(url,response)}));
   await self.skipWaiting();
  })());
 });
