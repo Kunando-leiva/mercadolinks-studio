@@ -19,7 +19,7 @@ self.addEventListener('install',event=>{
   const cache=await caches.open(SHELL_CACHE);
   await cache.addAll(SHELL);
   const runtime=await caches.open(RUNTIME_CACHE);
-  await Promise.allSettled(EXTERNAL_PRECACHE.map(async url=>{const response=await fetch(url,{mode:'cors'});if(response.ok)await runtime.put(url,response)}));
+  await Promise.allSettled(EXTERNAL_PRECACHE.map(async url=>{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);try{const response=await fetch(url,{mode:'cors',signal:controller.signal});if(response.ok)await runtime.put(url,response)}finally{clearTimeout(timer)}}));
   await self.skipWaiting();
  })());
 });
