@@ -1,1 +1,64 @@
-const C='ml-studio-v55';self.addEventListener('install',e=>e.waitUntil(self.skipWaiting().then(()=>caches.open(C)).then(c=>c.addAll(['./','./index.html','./app.js','./video-editor.js','./manifest.webmanifest','./icon.svg']))));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;e.respondWith(fetch(e.request).catch(()=>caches.match(e.request).then(r=>r||(e.request.mode==='navigate'?caches.match('./index.html'):Response.error()))))});
+/* MercadoLinks Studio · offline-first service worker */
+const SHELL_CACHE='ml-studio-shell-v56';
+const RUNTIME_CACHE='ml-studio-runtime-v56';
+const SHELL=[
+ './','./index.html','./app.js?v=ml-img-export-photo-v10',
+ './video-editor.js?v=daniela-piper-v1','./piper-custom.js?v=daniela-v1',
+ './manifest.webmanifest','./icon.svg'
+];
+self.addEventListener('install',event=>{
+ event.waitUntil((async()=>{
+  const cache=await caches.open(SHELL_CACHE);
+  await cache.addAll(SHELL);
+  await self.skipWaiting();
+ })());
+});
+self.addEventListener('activate',event=>{
+ event.waitUntil((async()=>{
+  const keys=await caches.keys();
+  await Promise.all(keys.filter(key=>key.startsWith('ml-studio-')&&key!==SHELL_CACHE&&key!==RUNTIME_CACHE).map(key=>caches.delete(key)));
+  await self.clients.claim();
+ })());
+});
+function cacheableExternal(request){
+ const url=new URL(request.url);
+ return ['script','style','font','worker'].includes(request.destination)
+  || /\.(?:wasm|json)(?:$|\?)/i.test(url.pathname)
+  || /fonts\.(?:googleapis|gstatic)\.com$/.test(url.hostname);
+}
+self.addEventListener('fetch',event=>{
+ const request=event.request;
+ if(request.method!=='GET')return;
+ const url=new URL(request.url);
+ if(url.origin===self.location.origin){
+  event.respondWith((async()=>{
+   try{
+    const response=await fetch(request);
+    if(response&&response.ok){
+     const cache=await caches.open(SHELL_CACHE);
+     await cache.put(request,response.clone());
+    }
+    return response;
+   }catch(error){
+    const cached=await caches.match(request);
+    if(cached)return cached;
+    if(request.mode==='navigate')return (await caches.match('./index.html'))||Response.error();
+    return Response.error();
+   }
+  })());
+  return;
+ }
+ if(!cacheableExternal(request))return;
+ event.respondWith((async()=>{
+  const cache=await caches.open(RUNTIME_CACHE);
+  const cached=await cache.match(request);
+  if(cached)return cached;
+  try{
+   const response=await fetch(request);
+   if(response&&(response.ok||response.type==='opaque'))await cache.put(request,response.clone());
+   return response;
+  }catch(error){
+   return cached||Response.error();
+  }
+ })());
+});
