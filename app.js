@@ -356,11 +356,11 @@ const aiButton=btn(f,'Generar con Gemini',()=>{
  if(!rows.length){status.textContent='Todos los horarios ya están guardados. No se consumieron tokens.';return}
  const cfg={date:date.value,channel:mode.value,track:track.value,campaign:goal.value.trim(),eventDate:eventDate.value,contentStyle:templateStyle.value,voiceStyle:voiceStyle.value};
  const overlay=el('div',null,document.body);overlay.className='ml-ai-confirm-overlay';overlay.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(8,12,20,.78);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
- const dialog=el('section',null,overlay);dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','ml-ai-confirm-title');dialog.style.cssText='width:min(100%,560px);max-height:90vh;overflow:auto;background:var(--card,#fff);color:var(--text,#16181d);border:1px solid var(--border,#ddd);border-radius:20px;padding:22px;box-shadow:0 24px 80px rgba(0,0,0,.35)';
+ const dialog=el('section',null,overlay);dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','ml-ai-confirm-title');dialog.style.cssText='width:min(100%,560px);max-height:90vh;overflow:auto;background:var(--panel,#fff);color:var(--ink,#16181d);border:1px solid var(--line,#ddd);border-radius:20px;padding:22px;box-shadow:0 24px 80px rgba(0,0,0,.35)';
  el('h2','Antes de generar con Gemini',dialog).id='ml-ai-confirm-title';
  el('p','Revisá las opciones. Gemini todavía no fue llamado y no se consumieron tokens.',dialog);
  const summary=el('div',null,dialog);summary.style.cssText='display:grid;gap:9px;margin:16px 0';
- const row=(label,value)=>{const item=el('div',null,summary);item.style.cssText='padding:10px 12px;border-radius:10px;background:var(--surface,#f2f3f5)';const strong=el('strong',label+': ',item);el('span',value,item)};
+ const row=(label,value)=>{const item=el('div',null,summary);item.style.cssText='padding:10px 12px;border-radius:10px;background:var(--bg,#f2f3f5)';const strong=el('strong',label+': ',item);el('span',value,item)};
  row('Semana desde',new Date(cfg.date+'T12:00:00').toLocaleDateString('es-AR'));
  row('Canales',cfg.channel);
  row('Contenido',cfg.track==='daily'?'Solo diario':cfg.track==='campaign'?'Solo campaña':'Diario + campaña');
