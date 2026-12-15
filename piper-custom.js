@@ -4,7 +4,11 @@
 const BASE='https://huggingface.co/rhasspy/piper-voices/resolve/main/';
 const VOICES={
 'es_AR-daniela-high':{name:'Daniela',model:BASE+'es/es_AR/daniela/high/es_AR-daniela-high.onnx',config:BASE+'es/es_AR/daniela/high/es_AR-daniela-high.onnx.json',cacheKey:'daniela-es-ar-high-v2',size:'114 MB'},
-'es_MX-claude-high':{name:'Claude',model:BASE+'es/es_MX/claude/high/es_MX-claude-high.onnx',config:BASE+'es/es_MX/claude/high/es_MX-claude-high.onnx.json',cacheKey:'claude-es-mx-high-v1',size:'63 MB'}};
+'es_MX-claude-high':{name:'Claude',model:BASE+'es/es_MX/claude/high/es_MX-claude-high.onnx',config:BASE+'es/es_MX/claude/high/es_MX-claude-high.onnx.json',cacheKey:'claude-es-mx-high-v1',size:'63 MB'},
+'es_ES-mateo-medium':{name:'Mateo',model:'https://huggingface.co/Dancenteno/voz-mateo-piper/resolve/main/es_ES-mateo-mejor_mos-medium.onnx',config:'https://huggingface.co/Dancenteno/voz-mateo-piper/resolve/main/es_ES-mateo-mejor_mos-medium.onnx.json',cacheKey:'mateo-es-es-medium-v1',size:'63.5 MB'},
+'es_ES-creador-medium':{name:'Creador',model:'https://huggingface.co/Dancenteno/voz-creador-piper/resolve/main/es_ES-creador-mejor_mos-medium.onnx',config:'https://huggingface.co/Dancenteno/voz-creador-piper/resolve/main/es_ES-creador-mejor_mos-medium.onnx.json',cacheKey:'creador-es-es-medium-v1',size:'63.5 MB'},
+'es_ES-lider-medium':{name:'Líder',model:'https://huggingface.co/Dancenteno/voz-lider-piper/resolve/main/es_ES-lider-mejor_mos-medium.onnx',config:'https://huggingface.co/Dancenteno/voz-lider-piper/resolve/main/es_ES-lider-mejor_mos-medium.onnx.json',cacheKey:'lider-es-es-medium-v1',size:'63.5 MB'}
+};
 const WASM_BASE='https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/',PH={pad:'_',bos:'^',eos:'$',interspersePad:true,addBos:true,addEos:true};
 let phonemizerPromise=null;const engines=new Map(),CACHE_DB='mercadolinks-voice-cache',CACHE_STORE='models';let cacheDbPromise=null;
 function openCache(){if(!('indexedDB'in window))return Promise.reject(Error('IndexedDB no está disponible.'));if(!cacheDbPromise)cacheDbPromise=new Promise((resolve,reject)=>{const req=indexedDB.open(CACHE_DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(CACHE_STORE))req.result.createObjectStore(CACHE_STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||Error('No se pudo abrir el almacenamiento local.'))});return cacheDbPromise}
