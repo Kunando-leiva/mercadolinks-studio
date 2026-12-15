@@ -31,21 +31,23 @@ const script=add('textarea',left,'ml-video-field',draft?.script||'');script.rows
 const sceneList=add('div',left,'ml-video-scenes');if(Array.isArray(draft?.scenes)){s.scenes=draft.scenes.map(x=>({...x,subtitle:String(x.narration||'')}));script.value=s.scenes.map(x=>x.narration).join(' ');paintScenes()}
 const saveDraft=button(left,'Guardar guion y prompt en la publicación',()=>{if(!draft?.id)return msg('Este video no viene de una publicación del plan semanal.',true);const ok=window.__mlStudio?.saveVideoDraft?.({id:draft.id,prompt:prompt.value,script:script.value,scenes:s.scenes});msg(ok?'Guion y prompt guardados en la publicación.':'No se encontró la publicación original.',!ok)},'ml-video-secondary');
 add('h3',right,'','4. Elegí la voz en español');
-const voiceHelp=add('p',right,'ml-video-help','Piper genera la voz directamente en este dispositivo, sin enviar el guion a Gemini. Daniela se descarga una sola vez y queda guardada en este iPhone para los próximos usos.'); 
+const voiceHelp=add('p',right,'ml-video-help','Piper genera la voz en este dispositivo, sin enviar el guion a Gemini. Daniela y Claude se descargan una sola vez y quedan guardadas localmente.'); 
 const cacheInfo=add('div',right,'ml-video-cache-info','Comprobando si Daniela está instalada en este dispositivo…');
 const cacheActions=add('div',right,'ml-video-cache-actions');
 const reinstall=button(cacheActions,'Borrar voz guardada y volver a instalar',async()=>{
- if(!window.MercadoLinksPiper?.clearCache)return msg('El motor de Daniela todavía no está disponible.',true);
- reinstall.disabled=true;cacheInfo.textContent='Eliminando la copia local de Daniela…';
- const ok=await window.MercadoLinksPiper.clearCache();reinstall.disabled=false;
- cacheInfo.textContent=ok?'Daniela se quitó del almacenamiento local. Se descargará nuevamente cuando la uses.':'No se pudo borrar la copia local.';
+ const id=voice.value,name=voice.options[voice.selectedIndex]?.text||'la voz';
+ if(!window.MercadoLinksPiper?.clearCache)return msg('El motor local de voces todavía no está disponible.',true);
+ reinstall.disabled=true;cacheInfo.textContent='Eliminando la copia local de '+name+'…';
+ const ok=await window.MercadoLinksPiper.clearCache(id);reinstall.disabled=false;
+ cacheInfo.textContent=ok?name+' se quitó del almacenamiento local. Se descargará nuevamente cuando la uses.':'No se pudo borrar la copia local.';
  msg(cacheInfo.textContent,!ok);
 },'ml-video-secondary');
 reinstall.hidden=true;
 async function refreshVoiceCache(){
- if(voice.value!=='es_AR-daniela-high'){cacheInfo.textContent='La voz seleccionada no requiere el modelo de Daniela.';reinstall.hidden=true;return}
- if(!window.MercadoLinksPiper?.getCacheStatus){cacheInfo.textContent='El almacenamiento de voz se comprobará al cargar el motor.';return}
- try{const info=await window.MercadoLinksPiper.getCacheStatus();cacheInfo.textContent=info.installed?'✓ Daniela está instalada en este dispositivo. No necesitás descargarla otra vez.':'Daniela todavía no está instalada. La primera generación descargará aproximadamente 114 MB.';reinstall.hidden=!info.installed}
+ if(!['es_AR-daniela-high','es_MX-claude-high'].includes(voice.value)){cacheInfo.textContent='La voz seleccionada usa el catálogo estándar de Piper.';reinstall.hidden=true;return}
+ if(!window.MercadoLinksPiper?.getCacheStatus){cacheInfo.textContent='El almacenamiento local se comprobará al cargar el motor.';return}
+ const name=voice.value==='es_MX-claude-high'?'Claude':'Daniela',size=voice.value==='es_MX-claude-high'?'63 MB':'114 MB';
+ try{const info=await window.MercadoLinksPiper.getCacheStatus(voice.value);cacheInfo.textContent=info.installed?'✓ '+name+' está instalada en este dispositivo. No necesitás descargarla otra vez.':name+' todavía no está instalada. La primera generación descargará aproximadamente '+size+'.';reinstall.hidden=!info.installed}
  catch{cacheInfo.textContent='No se pudo comprobar el almacenamiento local. La voz se descargará si hace falta.'}
 }
 refreshVoiceCache();
@@ -53,7 +55,7 @@ const prefsKey='ml-video-voice-settings';
 let prefs={voice:'es_MX-ald-medium',speed:1};
 try{prefs={...prefs,...JSON.parse(localStorage.getItem(prefsKey)||'{}')}}catch{}
 const voice=add('select',right,'ml-video-control');
-[['es_MX-ald-medium','Ald · español latino (México)'],['es_ES-sharvard-medium','Sharvard · español de España'],['es_AR-daniela-high','Daniela · español argentino (alta calidad · 114 MB)']].forEach(([v,t])=>{const o=add('option',voice,'',t);o.value=v});
+[['es_MX-ald-medium','Ald · español latino (México)'],['es_ES-sharvard-medium','Sharvard · español de España'],['es_MX-claude-high','Claude · español latino (México) · alta calidad · 63 MB'],['es_AR-daniela-high','Daniela · español argentino · alta calidad · 114 MB']].forEach(([v,t])=>{const o=add('option',voice,'',t);o.value=v});
 voice.value=[...voice.options].some(o=>o.value===prefs.voice)?prefs.voice:'es_MX-ald-medium';
 const speedLabel=add('label',right,'ml-video-speed-label','Velocidad de previsualización (el video final usa velocidad natural)');
 const speed=add('input',speedLabel,'');speed.type='range';speed.min='.75';speed.max='1.25';speed.step='.05';speed.value=String(prefs.speed||1);
@@ -213,9 +215,9 @@ async function getPiper(){
 }
 async function requestVoice(textValue){
  let blob;
- if(voice.value==='es_AR-daniela-high'){
-  if(typeof window.MercadoLinksPiper?.predict!=='function')throw Error('El adaptador de voz Daniela no está disponible. Recargá la aplicación.');
-  blob=await window.MercadoLinksPiper.predict(textValue);
+ if(['es_AR-daniela-high','es_MX-claude-high'].includes(voice.value)){
+  if(typeof window.MercadoLinksPiper?.predict!=='function')throw Error('El adaptador local de voces no está disponible. Recargá la aplicación.');
+  blob=await window.MercadoLinksPiper.predict(textValue,voice.value);
  }else{
   msg('Preparando la voz '+voice.options[voice.selectedIndex]?.text+'…');
   const engine=await getPiper();
