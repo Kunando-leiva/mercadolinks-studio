@@ -50,13 +50,13 @@ async function refreshVoiceCache(){
  try{const info=await window.MercadoLinksPiper.getCacheStatus(voice.value);cacheInfo.textContent=info.installed?'✓ '+name+' está instalada en este dispositivo. No necesitás descargarla otra vez.':name+' todavía no está instalada. La primera generación descargará aproximadamente '+size+'.';reinstall.hidden=!info.installed}
  catch{cacheInfo.textContent='No se pudo comprobar el almacenamiento local. La voz se descargará si hace falta.'}
 }
-refreshVoiceCache();
 const prefsKey='ml-video-voice-settings';
 let prefs={voice:'es_MX-ald-medium',speed:1};
 try{prefs={...prefs,...JSON.parse(localStorage.getItem(prefsKey)||'{}')}}catch{}
 const voice=add('select',right,'ml-video-control');
 [['es_MX-ald-medium','Ald · español latino (México)'],['es_ES-sharvard-medium','Sharvard · español de España'],['es_MX-claude-high','Claude · español latino (México) · alta calidad · 63 MB'],['es_AR-daniela-high','Daniela · español argentino · alta calidad · 114 MB']].forEach(([v,t])=>{const o=add('option',voice,'',t);o.value=v});
 voice.value=[...voice.options].some(o=>o.value===prefs.voice)?prefs.voice:'es_MX-ald-medium';
+refreshVoiceCache();
 const speedLabel=add('label',right,'ml-video-speed-label','Velocidad de previsualización (el video final usa velocidad natural)');
 const speed=add('input',speedLabel,'');speed.type='range';speed.min='.75';speed.max='1.25';speed.step='.05';speed.value=String(prefs.speed||1);
 const speedValue=add('span',speedLabel,'ml-video-speed-value',Number(speed.value).toFixed(2)+'×');
