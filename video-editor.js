@@ -31,7 +31,7 @@ const script=add('textarea',left,'ml-video-field',draft?.script||'');script.rows
 const sceneList=add('div',left,'ml-video-scenes');if(Array.isArray(draft?.scenes)){s.scenes=draft.scenes.map(x=>({...x,subtitle:String(x.narration||'')}));script.value=s.scenes.map(x=>x.narration).join(' ');paintScenes()}
 const saveDraft=button(left,'Guardar guion y prompt en la publicación',()=>{if(!draft?.id)return msg('Este video no viene de una publicación del plan semanal.',true);const ok=window.__mlStudio?.saveVideoDraft?.({id:draft.id,prompt:prompt.value,script:script.value,scenes:s.scenes});msg(ok?'Guion y prompt guardados en la publicación.':'No se encontró la publicación original.',!ok)},'ml-video-secondary');
 add('h3',right,'','4. Elegí la voz en español');
-const voiceHelp=add('p',right,'ml-video-help','Piper genera la voz en este dispositivo, sin enviar el guion a Gemini. Daniela y Claude se descargan una sola vez y quedan guardadas localmente.'); 
+const voiceHelp=add('p',right,'ml-video-help','Piper genera la voz en este dispositivo, sin enviar el guion a Gemini. Cada modelo se descarga una sola vez y queda guardado localmente.'); 
 const cacheInfo=add('div',right,'ml-video-cache-info','Comprobando si Daniela está instalada en este dispositivo…');
 const cacheActions=add('div',right,'ml-video-cache-actions');
 const reinstall=button(cacheActions,'Borrar voz guardada y volver a instalar',async()=>{
@@ -44,9 +44,9 @@ const reinstall=button(cacheActions,'Borrar voz guardada y volver a instalar',as
 },'ml-video-secondary');
 reinstall.hidden=true;
 async function refreshVoiceCache(){
- if(!['es_AR-daniela-high','es_MX-claude-high'].includes(voice.value)){cacheInfo.textContent='La voz seleccionada usa el catálogo estándar de Piper.';reinstall.hidden=true;return}
+ if(!window.MercadoLinksPiper?.voices?.[voice.value]){cacheInfo.textContent='La voz seleccionada usa el catálogo estándar de Piper.';reinstall.hidden=true;return}
  if(!window.MercadoLinksPiper?.getCacheStatus){cacheInfo.textContent='El almacenamiento local se comprobará al cargar el motor.';return}
- const name=voice.value==='es_MX-claude-high'?'Claude':'Daniela',size=voice.value==='es_MX-claude-high'?'63 MB':'114 MB';
+ const def=window.MercadoLinksPiper.voices[voice.value],name=def.name,size=def.size;
  try{const info=await window.MercadoLinksPiper.getCacheStatus(voice.value);cacheInfo.textContent=info.installed?'✓ '+name+' está instalada en este dispositivo. No necesitás descargarla otra vez.':name+' todavía no está instalada. La primera generación descargará aproximadamente '+size+'.';reinstall.hidden=!info.installed}
  catch{cacheInfo.textContent='No se pudo comprobar el almacenamiento local. La voz se descargará si hace falta.'}
 }
@@ -54,7 +54,7 @@ const prefsKey='ml-video-voice-settings';
 let prefs={voice:'es_MX-ald-medium',speed:1};
 try{prefs={...prefs,...JSON.parse(localStorage.getItem(prefsKey)||'{}')}}catch{}
 const voice=add('select',right,'ml-video-control');
-[['es_MX-ald-medium','Ald · español latino (México)'],['es_ES-sharvard-medium','Sharvard · español de España'],['es_MX-claude-high','Claude · español latino (México) · alta calidad · 63 MB'],['es_AR-daniela-high','Daniela · español argentino · alta calidad · 114 MB']].forEach(([v,t])=>{const o=add('option',voice,'',t);o.value=v});
+[['es_MX-ald-medium','Ald · español latino (México)'],['es_ES-sharvard-medium','Sharvard · español de España'],['es_MX-claude-high','Claude · español latino (México) · alta calidad · 63 MB'],['es_AR-daniela-high','Daniela · español argentino · alta calidad · 114 MB'],['es_ES-mateo-medium','Mateo · español de España · calidad media · 63.5 MB'],['es_ES-creador-medium','Creador · español de España · calidad media · 63.5 MB'],['es_ES-lider-medium','Líder · español de España · calidad media · 63.5 MB']].forEach(([v,t])=>{const o=add('option',voice,'',t);o.value=v});
 voice.value=[...voice.options].some(o=>o.value===prefs.voice)?prefs.voice:'es_MX-ald-medium';
 refreshVoiceCache();
 const speedLabel=add('label',right,'ml-video-speed-label','Velocidad de previsualización (el video final usa velocidad natural)');
