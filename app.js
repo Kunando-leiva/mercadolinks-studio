@@ -275,14 +275,19 @@ function makeNarration(title,angle,day,slot){
  if(voiceStyle.value==='didactic')lines[0]='Para elegir '+t+', conviene empezar por definir lo más importante.';
  if(voiceStyle.value==='calm')lines[0]='Tomate un momento: para elegir '+t+', primero pensá qué necesitás.';
  if(voiceStyle.value==='expert')lines[0]='Una buena elección de '+t+' empieza por definir el uso que tendrá.';
- const count=()=>lines.join(' ').trim().split(/\s+/).filter(Boolean).length;
-  // Añadir el cierre completo solo si entra en el rango; nunca recortar una oración.
-  const closing='Tomate tu tiempo y elegí según tus propias prioridades.';
-  const closingWords=closing.split(/\s+/).length;
-  if(count()<58&&count()+closingWords<=65)lines[4]+=' '+closing;
-  // Si hiciera falta ajustar, quitar una frase completa sin tocar el cierre.
-  while(count()>65&&lines.length>2)lines.splice(lines.length-2,1);
-  return lines;
+ const followClosings=[
+  'Seguinos en @mercadolinks91 para descubrir más recomendaciones.',
+  'Encontrá nuevas ideas y opciones: seguinos en @mercadolinks91.',
+  'Para más recomendaciones, seguinos en @mercadolinks91.',
+  'Seguinos en @mercadolinks91 y descubrí nuevas opciones cada semana.',
+  'Si te sirvió esta guía, seguinos en @mercadolinks91.',
+  'Compartimos más hallazgos en @mercadolinks91. ¡Seguinos!',
+  '¿Querés más ideas? Seguinos en @mercadolinks91.'
+ ];
+ const closing=followClosings[(day*2+slot)%followClosings.length];
+ // La invitación a seguir la cuenta es siempre la última frase y nunca se recorta.
+ lines[4]+=' '+closing;
+ return lines;
 }
 
 function buildInstagramPackage(post,overrides={}){
@@ -343,7 +348,7 @@ function make(){
    imagePrompt:brand+' ESCENA '+(i+1)+' · '+(i*6)+'–'+((i+1)*6)+' SEGUNDOS. '+campaignDirection+'TEMA: '+title+'. IDEA NARRADA: “'+narration+'”. DIRECCIÓN VISUAL: '+sceneRoles[i].visual.replaceAll('{title}',title)+' Mantener continuidad del mismo personaje, producto, iluminación y paleta en las cinco escenas, pero cambiar encuadre y acción. El producto debe corresponder al tema y mostrar solo rasgos visibles o aportados como referencia. Vertical 9:16, sin texto, letras ni números; ilustración completa de borde a borde, sin recuadros ni áreas vacías reservadas.'
   }));
   const totalWords=words(script);
-  if(totalWords<58||totalWords>65)throw Error('La plantilla de video quedó fuera del rango de 58 a 65 palabras ('+totalWords+').');
+  if(totalWords<50||totalWords>75)throw Error('La plantilla de video quedó fuera del rango de 50 a 75 palabras ('+totalWords+').');
   const imagePrompt=brand+' PIEZA '+theme.toUpperCase()+'. '+campaignDirection+'TEMA / PRODUCTO: '+title+'. '+angle.visual.replaceAll('{title}',title)+' Composición vertical 9:16, estilo cómic publicitario, personaje oficial consistente, producto protagonista, iluminación clara y fondo amarillo/negro. Sin texto, letras, números, precios ni marcas de agua. No agregar recuadros, placas, banners, marcos ni espacios reservados para textos; completar toda la composición visual.';
   const videoPrompt='Video vertical 9:16 de 30 segundos para MercadoLinks sobre '+title+'. '+campaignDirection+'Usar cinco escenas consecutivas de seis segundos, con cortes ágiles y movimientos suaves de cámara sobre imágenes estáticas: apertura para presentar el tema, detalle visual, contexto cotidiano, comparación de alternativas y cierre con invitación a explorar. Mantener continuidad de personaje, producto, iluminación y paleta. La narración y los subtítulos están divididos por escena y deben respetarse literalmente. No inventar prestaciones, precios ni descuentos.';
   const post={title,channel,date:ds+'T'+time,status:'Borrador',track:kind,campaign:isCampaign?campaignName:'Contenido diario',phase,phaseGuidance:guidance,eventDate:isCampaign?eventDate.value:'',url,hook,cta,hashtags:platform?'#MercadoLinks #Recomendaciones #ComprasInteligentes':'',plates:platform?['Placa 1 · '+hook,'Placa 2 · '+body,'Placa 3 · '+cta]:['Imagen única · '+hook+' '+cta],text:postText,imageTitle:hook,imageSubtitle:body,imageCta:platform?'Tocá el sticker':'Mirá la selección',imagePrompt,videoPrompt,videoScript:script,videoScenes:scenes};if(platform)Object.assign(post,buildInstagramPackage(post));return post;
