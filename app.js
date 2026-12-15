@@ -276,10 +276,13 @@ function makeNarration(title,angle,day,slot){
  if(voiceStyle.value==='calm')lines[0]='Tomate un momento: para elegir '+t+', primero pensá qué necesitás.';
  if(voiceStyle.value==='expert')lines[0]='Una buena elección de '+t+' empieza por definir el uso que tendrá.';
  const count=()=>lines.join(' ').trim().split(/\s+/).filter(Boolean).length;
- const padding=['Tomate','tu','tiempo','y','elegí','según','tus','propias','prioridades.'];
- let p=0;while(count()<58&&p<padding.length)lines[4]+=' '+padding[p++];
- while(count()>65){const parts=lines[4].trim().split(/\s+/);parts.pop();lines[4]=parts.join(' ').replace(/[,.!?;:]?$/,'')+'.'}
- return lines;
+  // Añadir el cierre completo solo si entra en el rango; nunca recortar una oración.
+  const closing='Tomate tu tiempo y elegí según tus propias prioridades.';
+  const closingWords=closing.split(/\s+/).length;
+  if(count()<58&&count()+closingWords<=65)lines[4]+=' '+closing;
+  // Si hiciera falta ajustar, quitar una frase completa sin tocar el cierre.
+  while(count()>65&&lines.length>2)lines.splice(lines.length-2,1);
+  return lines;
 }
 
 function buildInstagramPackage(post,overrides={}){
