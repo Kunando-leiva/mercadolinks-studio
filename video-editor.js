@@ -215,7 +215,7 @@ async function getPiper(){
 }
 async function requestVoice(textValue){
  let blob;
- if(['es_AR-daniela-high','es_MX-claude-high'].includes(voice.value)){
+ if(['es_AR-daniela-high','es_MX-claude-high','es_ES-mateo-medium','es_ES-creador-medium','es_ES-lider-medium'].includes(voice.value)){
   if(typeof window.MercadoLinksPiper?.predict!=='function')throw Error('El adaptador local de voces no está disponible. Recargá la aplicación.');
   blob=await window.MercadoLinksPiper.predict(textValue,voice.value);
  }else{
