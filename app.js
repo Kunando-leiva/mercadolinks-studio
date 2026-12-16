@@ -292,14 +292,14 @@ function makeNarration(title,angle,day,slot){
 
 // Biblioteca curada de 50 hashtags observados en búsquedas y guías de Instagram para Argentina.
 const HASHTAG_LIBRARY={
- general:['#MercadoLinks','#argentina','#buenosaires','#ofertas','#compras','#comprasonline','#ventasonline','#tiendaonline','#recomendaciones','#productos'],
+ general:['#MercadoLinks','#argentina','#buenosaires','#ofertas','#compras','#comprasonline','#ventasonline','#tiendaonline','#recomendaciones','#productos','#promociones','#ofertasonline','#comprasargentina','#ideaspararegalar'],
  tecnologia:['#tecnologia','#tecnologiaargentina','#gadgets','#computacion','#notebook','#auriculares','#celulares','#gaming'],
- hogar:['#hogar','#deco','#decoracion','#homedecor','#cocina','#electrodomesticos','#muebles','#organizaciondelhogar','#limpieza'],
- mascotas:['#mascotas','#perros','#gatos','#productosparamascotas','#accesoriosparamascotas','#juguetesparamascotas'],
+ hogar:['#hogar','#deco','#decoracion','#homedecor','#electrodomesticos','#muebles','#organizaciondelhogar','#limpieza','#decoraciondeinteriores','#electrohogar'],
+ mascotas:['#mascotas','#perros','#gatos','#productosparamascotas','#accesoriosparamascotas','#juguetesparamascotas','#perrosfelices'],
  fitness:['#fitness','#entrenamiento','#gym','#entrenamientofuncional'],
  moda_belleza:['#moda','#accesorios','#belleza','#skincare'],
  cocina:['#cocina','#utensiliosdecocina','#reposteria']
-};
+}
 function selectHashtags(title='',category=''){
  const text=(String(title)+' '+String(category)).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const groups=['general'];
@@ -421,7 +421,7 @@ const aiButton=btn(f,'Generar con Gemini',()=>{
   let saved=0,inputTokens=0,outputTokens=0,totalTokens=0;
   try{
    for(let i=0;i<rows.length;i++){
-    const x=rows[i],prompt='MercadoLinks Argentina. Redactá una pieza original, útil y natural en español argentino. No inventes precios, descuentos, stock, ventas, comisiones, características ni enlaces. No repitas fórmulas entre piezas. Adaptá el enfoque a producto, canal y etapa. Instagram Stories: exactamente 3 textos breves para placas. WhatsApp: una sola placa y mensaje directo. No generes hashtags: se asignan desde una biblioteca local curada. Incluí aviso de enlace afiliado en el copy. Devolvé solo JSON: {"hook":"","copy":"","cta":"","visual":"","plates":[""]}. visual: una única dirección visual concreta de máximo 18 palabras, sin texto en la imagen. hook: apertura concreta. copy: 2 o 3 frases útiles, sin repetir el hook. cta: invitación natural. hashtags: solo relevantes. Contexto: '+JSON.stringify({producto:x.title,canal:x.channel==='Instagram Stories'?'Instagram Stories':'WhatsApp',fecha:x.date.slice(0,10),etapa:x.phase,campaña:x.campaign,objetivo:x.phaseGuidance,estilo:cfg.contentStyle,tono:cfg.voiceStyle,angulo:x.imageTitle});
+    const x=rows[i],prompt='MercadoLinks Argentina. Redactá una pieza original, útil y natural en español argentino. No inventes precios, descuentos, stock, ventas, comisiones, características ni enlaces. No repitas fórmulas entre piezas. Adaptá el enfoque a producto, canal y etapa. Instagram Stories: exactamente 3 textos breves para placas. WhatsApp: una sola placa y mensaje directo. No generes hashtags: se asignan desde una biblioteca local curada. Incluí aviso de enlace afiliado en el copy. Devolvé solo JSON: {"hook":"","copy":"","cta":"","visual":"","plates":[""]}. visual: una única dirección visual concreta de máximo 18 palabras, sin texto en la imagen. hook: apertura concreta. copy: 2 o 3 frases útiles, sin repetir el hook. cta: invitación natural. Contexto: '+JSON.stringify({producto:x.title,canal:x.channel==='Instagram Stories'?'Instagram Stories':'WhatsApp',fecha:x.date.slice(0,10),etapa:x.phase,campaña:x.campaign,objetivo:x.phaseGuidance,estilo:cfg.contentStyle,tono:cfg.voiceStyle,angulo:x.imageTitle});
     const idea=await gemini(prompt,{maxOutputTokens:500,temperature:.85});
     const required=['hook','copy','cta','visual'];
     if(!idea||required.some(k=>typeof idea[k]!=='string'||!idea[k].trim())||!Array.isArray(idea.plates)||idea.plates.length!==(x.channel==='Instagram Stories'?3:1)||idea.plates.some(v=>typeof v!=='string'||!v.trim()))throw Error('Gemini devolvió una pieza incompleta para '+x.title);
