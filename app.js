@@ -214,7 +214,7 @@ if(page==='Radar'){el('p','Investigación manual: guardá oportunidades con fuen
 if(page==='Estudio'){el('p','Preparador de contenido por plantilla local. No utiliza IA generativa todavía.',main);form([['title','Título o producto','text'],['channel','Canal','select',['Instagram Stories','Instagram Reels','WhatsApp']],['date','Fecha y hora','datetime-local'],['text','Texto, guion, hashtags y enlace','textarea']],x=>add('posts',{...x,status:'Borrador'}))}
 if(page==='Manual'){const sections=[['1. Ajustes','Elegí el tema e ingresá la clave de acceso de Studio (STUDIO_ACCESS_KEY). La API Key de Google se configura en las variables de entorno de Vercel.'],['2. Listas','Copiá los enlaces originales de tus listas afiliadas de Mercado Libre y guardalos por categoría.'],['3. Radar','Consultá fuentes reales, registrá oportunidades, fecha y evidencia. No es un radar automático.'],['4. Productos','Guardá nombre, categoría, enlace original y precio observado opcional. Verificá disponibilidad antes de publicar.'],['5. Plan semanal','Elegí si querés preparar contenido diario, una campaña especial o combinar ambas. El contenido diario sale a las 12:30 y 20:30; la campaña usa horarios separados a las 10:00 y 18:00. Para campaña, indicá nombre y fecha del evento. Las piezas se clasifican en previa, día del evento y seguimiento.'],['6. Calendario','Revisá cada borrador, texto, CTA, hashtags, instrucciones de placas y prompt visual. El prompt conserva la identidad del personaje MercadoLinks: pelo oscuro hacia arriba, barba corta con canas principalmente en la pera y cadenita con piedra negra.'],['7. Instagram','Creá las placas, subilas como historia, agregá el sticker de enlace original y publicá manualmente.'],['8. WhatsApp','Copiá el texto y adjuntá la imagen en tu canal. Incluí el enlace afiliado.'],['9. Publicaciones','Guardá cambios, aprobá y marcá publicado solo después de compartir.'],['10. Estadísticas y respaldo','Revisá los conteos locales y exportá JSON desde Ajustes. No son métricas de ventas.']];for(const [title,body] of sections){const a=el('article',null,main);el('h3',title,a);el('p',body,a)}}
 if(page==='Plan semanal'){
-el('p','Prepará 14 ideas comerciales (28 borradores si elegís ambos canales). Cada pieza incluye copy, prompt de imagen, dirección creativa del video y guion de voz en off. Ninguna se publica sola.',main);
+el('p','Prepará '+Math.max(14,db.lists.length)+' ideas comerciales. Cada lista se incluye al menos una vez; si tenés más de 14, se agregan horarios adicionales durante la semana. Cada pieza incluye copy, prompt de imagen, dirección creativa del video y guion de voz en off. Nada se publica automáticamente.',main);
 const f=el('form',null,main);const date=el('input',null,f);date.type='date';date.required=true;const d=new Date();date.value=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 const mode=el('select',null,f);for(const v of ['Ambos canales','Instagram Stories','WhatsApp'])el('option',v,mode);
 const goal=el('input',null,f);goal.placeholder='Campaña (ej. Black Friday, Navidad, Hot Sale)';goal.setAttribute('aria-label','Nombre de campaña');const trackLabel=el('label','Qué querés preparar',f);const track=el('select',null,trackLabel);for(const [v,t] of [['daily','Solo contenido diario'],['campaign','Solo campaña especial'],['both','Combinar diario + campaña']]){const o=el('option',t,track);o.value=v}track.value='both';const eventLabel=el('label','Fecha del evento (obligatoria para campaña)',f);const eventDate=el('input',null,eventLabel);eventDate.type='date';eventDate.setAttribute('aria-label','Fecha principal del evento');eventDate.required=true;track.onchange=()=>{eventDate.required=track.value!=='daily';eventLabel.firstChild.textContent=track.value==='daily'?'Fecha del evento (opcional)':'Fecha del evento (obligatoria para campaña)'};eventDate.required=track.value!=='daily';el('small','El planificador separa expectativa, día del evento y seguimiento.',f);
@@ -350,8 +350,8 @@ function make(){
  ];
  function dayString(offset){const dt=new Date(date.value+'T12:00');dt.setDate(dt.getDate()+offset);return [dt.getFullYear(),String(dt.getMonth()+1).padStart(2,'0'),String(dt.getDate()).padStart(2,'0')].join('-')}
  function words(text){return String(text||'').trim().split(/\s+/).filter(Boolean).length}
- function buildPost({day,slot,kind,channel}){
-  const ds=dayString(day),list=lists[(day*2+slot)%lists.length];
+ function buildPost({day,slot,kind,channel,listIndex,timeOverride}){
+  const ds=dayString(day),list=lists[listIndex%lists.length];
   const matching=db.products.filter(p=>p.category===list.name&&p.url);
   // Solo usar productos de la lista seleccionada. Nunca reemplazar una lista nueva por un producto de otra categoría.
   const product=matching.length?matching[(day*2+slot)%matching.length]:null;
@@ -363,7 +363,7 @@ function make(){
   const campaignName=goal.value.trim()||'Campaña especial MercadoLinks';
   const guidance=isCampaign?(phase==='Previa'?'Crear expectativa con ideas, guías y criterios de compra. No anunciar descuentos ni disponibilidad no verificados.':phase==='Día del evento'?'Comunicar únicamente datos comprobados. Si no hay precio o stock verificado, invitar a consultar la información actualizada.':'Retomar opciones vigentes, revisar enlaces y compartir recomendaciones útiles sin falsa urgencia.'):angle.copy.replaceAll('{title}',title);
   const platform=channel==='Instagram Stories';
-  const time=isCampaign?(slot?'18:00':'10:00'):(slot?'20:30':'12:30');
+  const time=timeOverride||(isCampaign?(slot?'18:00':'10:00'):(slot?'20:30':'12:30'));
   const theme=angle.name;
   const hook=isCampaign?(phase==='Previa'?'Se acerca '+campaignName+': explorá opciones de '+title+'.':phase==='Día del evento'?'Hoy revisá con atención las opciones de '+title+'.':'Después de '+campaignName+', volvé a revisar las opciones vigentes de '+title+'.'):angle.hook;
   const campaignBody=phase==='Previa'?'Anticipate con una guía de '+title+': pensá qué necesitás, guardá alternativas y compará sus características. Todavía no damos por confirmados descuentos ni precios.':phase==='Día del evento'?'Si estás buscando '+title+', revisá la información de cada publicación y consultá directamente el precio y la disponibilidad actualizados. Solo compartimos datos comprobados.':'La campaña terminó, pero podés seguir explorando '+title+'. Revisá que cada publicación siga vigente y compará alternativas sin apuro.';
@@ -385,12 +385,28 @@ function make(){
   const videoPrompt='Video vertical 9:16 de 30 segundos para MercadoLinks sobre '+title+'. '+campaignDirection+'Usar cinco escenas consecutivas de seis segundos, con cortes ágiles y movimientos suaves de cámara sobre imágenes estáticas: apertura para presentar el tema, detalle visual, contexto cotidiano, comparación de alternativas y cierre con invitación a explorar. Mantener continuidad de personaje, producto, iluminación y paleta. La narración y los subtítulos están divididos por escena y deben respetarse literalmente. No inventar prestaciones, precios ni descuentos.';
   const post={title,category:list.name,channel,date:ds+'T'+time,status:'Borrador',track:kind,campaign:isCampaign?campaignName:'Contenido diario',phase,phaseGuidance:guidance,eventDate:isCampaign?eventDate.value:'',url,hook,cta,hashtags,plates:platform?['Placa 1 · '+hook,'Placa 2 · '+body,'Placa 3 · '+cta]:['Imagen única · '+hook+' '+cta],text:postText,imageTitle:hook,imageSubtitle:body,imageCta:platform?'Tocá el sticker':'Mirá la selección',imagePrompt,videoPrompt,videoScript:script,videoScenes:scenes};if(platform)Object.assign(post,buildInstagramPackage(post));return post;
  }
- for(let day=0;day<7;day++)for(let slot=0;slot<2;slot++){
-  if(track.value==='daily'||track.value==='both')for(const channel of channels)out.push(buildPost({day,slot,kind:'daily',channel}));
-  if(track.value==='campaign'||track.value==='both'){
-   if(!eventDate.value)throw Error('Elegí la fecha del evento para preparar la campaña especial.');
-   for(const channel of channels)out.push(buildPost({day,slot,kind:'campaign',channel}));
+ const totalIdeas=Math.max(14,lists.length),extraIdeas=totalIdeas-14;
+ if((track.value==='campaign'||track.value==='both')&&!eventDate.value)throw Error('Elegí la fecha del evento para preparar la campaña especial.');
+ function timeBetween(start,end,index,count){
+  const [sh,sm]=start.split(':').map(Number),[eh,em]=end.split(':').map(Number);
+  const minutes=Math.round((sh*60+sm)+((eh*60+em)-(sh*60+sm))*(index+1)/(count+1));
+  return String(Math.floor(minutes/60)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0');
+ }
+ function addSlot(day,slot,listIndex,timeOverride){
+  if(track.value==='daily'||track.value==='both')for(const channel of channels)out.push(buildPost({day,slot,kind:'daily',channel,listIndex,timeOverride:timeOverride?.daily}));
+  if(track.value==='campaign'||track.value==='both')for(const channel of channels)out.push(buildPost({day,slot,kind:'campaign',channel,listIndex,timeOverride:timeOverride?.campaign}));
+ }
+ let extraCursor=0;
+ for(let day=0;day<7;day++){
+  addSlot(day,0,day*2,null);
+  const extrasToday=Math.floor(extraIdeas/7)+(day<extraIdeas%7?1:0);
+  for(let extra=0;extra<extrasToday;extra++){
+   const dailyTime=timeBetween('12:30','20:30',extra,extrasToday);
+   const campaignTime=timeBetween('10:00','18:00',extra,extrasToday);
+   addSlot(day,2+extra,14+extraCursor,{daily:dailyTime,campaign:campaignTime});
+   extraCursor++;
   }
+  addSlot(day,1,day*2+1,null);
  }
  return out;
 }
@@ -415,6 +431,8 @@ const aiButton=btn(f,'Generar con Gemini',()=>{
  if(cfg.track!=='daily'){row('Campaña',cfg.campaign||'Campaña especial MercadoLinks');row('Fecha del evento',cfg.eventDate)}
  row('Estilo editorial',({auto:'Variado automáticamente',story:'Mini historia',question:'Pregunta y respuesta',guide:'Guía práctica',comparison:'Comparación',checklist:'Checklist',direct:'Recomendación directa'})[cfg.contentStyle]);
  row('Narración',({natural:'Cercana y natural',energetic:'Enérgica y dinámica',didactic:'Clara y didáctica',calm:'Tranquila y reflexiva',expert:'Experta y segura'})[cfg.voiceStyle]);
+ row('Listas disponibles',String(db.lists.length));
+ row('Ideas semanales',String(Math.max(14,db.lists.length)));
  row('Borradores nuevos',String(rows.length));
  row('Llamadas estimadas a Gemini',String(rows.length)+' · una por publicación para guardar cada resultado por separado');
  const note=el('p','Las plantillas se preparan en el dispositivo. Gemini solo redactará el contenido comercial breve; las escenas, los prompts visuales y el guion de voz se construirán localmente para reducir tokens.',dialog);note.style.cssText='font-size:13px;line-height:1.5;opacity:.85';
