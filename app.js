@@ -302,17 +302,22 @@ const HASHTAG_LIBRARY={
 }
 function selectHashtags(title='',category=''){
  const text=(String(title)+' '+String(category)).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
- const groups=['general'];
+ const groups=[];
  if(/celular|telefono|smartphone|notebook|pc|comput|auricular|parlante|tablet|monitor|teclado|mouse|gaming|playstation|xbox|camara|cargador|tecnolog|gadgets?/.test(text))groups.push('tecnologia');
  if(/hogar|casa|deco|decor|mueble|sillon|colchon|lampara|ilumin|limpieza|aspiradora|organizador|electro|heladera|lavarropa|ventilador/.test(text))groups.push('hogar');
  if(/mascota|perro|gato|canino|felino|comedero|correa|rascador/.test(text))groups.push('mascotas');
  if(/fitness|gym|entren|deport|muscul|yoga|mancuerna|bicicleta fija/.test(text))groups.push('fitness');
  if(/ropa|moda|zapatilla|calzado|reloj|cartera|mochila|belleza|skincare|cosmet/.test(text))groups.push('moda_belleza');
  if(/cocina|sarten|olla|vajilla|utensilio|freidora|cafetera|licuadora|reposteria/.test(text))groups.push('cocina');
- const pool=[...new Set(groups.flatMap(key=>HASHTAG_LIBRARY[key]||[]))];
- for(const tag of HASHTAG_LIBRARY.general)if(pool.length<5&&!pool.includes(tag))pool.push(tag);
- for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
- return pool.slice(0,5).join(' ');
+ const shuffle=items=>{const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ const specific=[...new Set(groups.flatMap(key=>HASHTAG_LIBRARY[key]||[]))];
+ const general=HASHTAG_LIBRARY.general.filter(tag=>!['#buenosaires','#ideaspararegalar'].includes(tag));
+ if(!specific.length)return shuffle(HASHTAG_LIBRARY.general).slice(0,5).join(' ');
+ const selected=shuffle(specific).slice(0,3);
+ const identity=shuffle(['#MercadoLinks','#argentina']);
+ const broad=shuffle(general.filter(tag=>!identity.includes(tag)&&!selected.includes(tag)));
+ const result=[...selected,...identity.slice(0,1),...broad.slice(0,1)];
+ return shuffle(result).slice(0,5).join(' ');
 }
 
 function buildInstagramPackage(post,overrides={}){
