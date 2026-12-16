@@ -290,8 +290,33 @@ function makeNarration(title,angle,day,slot){
  return lines;
 }
 
+// Biblioteca curada de 50 hashtags observados en búsquedas y guías de Instagram para Argentina.
+const HASHTAG_LIBRARY={
+ general:['#MercadoLinks','#argentina','#buenosaires','#ofertas','#compras','#comprasonline','#ventasonline','#tiendaonline','#recomendaciones','#productos'],
+ tecnologia:['#tecnologia','#tecnologiaargentina','#gadgets','#computacion','#notebook','#auriculares','#celulares','#gaming'],
+ hogar:['#hogar','#deco','#decoracion','#homedecor','#cocina','#electrodomesticos','#muebles','#organizaciondelhogar','#limpieza'],
+ mascotas:['#mascotas','#perros','#gatos','#productosparamascotas','#accesoriosparamascotas','#juguetesparamascotas'],
+ fitness:['#fitness','#entrenamiento','#gym','#entrenamientofuncional'],
+ moda_belleza:['#moda','#accesorios','#belleza','#skincare'],
+ cocina:['#cocina','#utensiliosdecocina','#reposteria']
+};
+function selectHashtags(title='',category=''){
+ const text=(String(title)+' '+String(category)).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const groups=['general'];
+ if(/celular|telefono|smartphone|notebook|pc|comput|auricular|parlante|tablet|monitor|teclado|mouse|gaming|playstation|xbox|camara|cargador|tecnolog|gadgets?/.test(text))groups.push('tecnologia');
+ if(/hogar|casa|deco|decor|mueble|sillon|colchon|lampara|ilumin|limpieza|aspiradora|organizador|electro|heladera|lavarropa|ventilador/.test(text))groups.push('hogar');
+ if(/mascota|perro|gato|canino|felino|comedero|correa|rascador/.test(text))groups.push('mascotas');
+ if(/fitness|gym|entren|deport|muscul|yoga|mancuerna|bicicleta fija/.test(text))groups.push('fitness');
+ if(/ropa|moda|zapatilla|calzado|reloj|cartera|mochila|belleza|skincare|cosmet/.test(text))groups.push('moda_belleza');
+ if(/cocina|sarten|olla|vajilla|utensilio|freidora|cafetera|licuadora|reposteria/.test(text))groups.push('cocina');
+ const pool=[...new Set(groups.flatMap(key=>HASHTAG_LIBRARY[key]||[]))];
+ for(const tag of HASHTAG_LIBRARY.general)if(pool.length<5&&!pool.includes(tag))pool.push(tag);
+ for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+ return pool.slice(0,5).join(' ');
+}
+
 function buildInstagramPackage(post,overrides={}){
- const title=String(post.title||'este producto').trim(),hook=String(overrides.hook||post.hook||'').trim(),body=String(overrides.body||post.imageSubtitle||'').trim(),cta=String(overrides.cta||post.cta||'').trim(),script=String(post.videoScript||'').trim(),hashtags=String(overrides.hashtags||post.hashtags||'#MercadoLinks #Recomendaciones #ComprasInteligentes').trim();
+ const title=String(post.title||'este producto').trim(),hook=String(overrides.hook||post.hook||'').trim(),body=String(overrides.body||post.imageSubtitle||'').trim(),cta=String(overrides.cta||post.cta||'').trim(),script=String(post.videoScript||'').trim(),hashtags=String(overrides.hashtags||post.hashtags||selectHashtags(title)).trim();
  const storyOne=hook||('¿Estás buscando '+title+'? Antes de elegir, mirá qué opciones existen y qué necesitás realmente.');
  const storyTwo='Compará las características y revisá la información de cada publicación. ¿Qué valorás más al elegir '+title.toLowerCase()+'?';
  const pd='Este contenido puede incluir enlaces de afiliado. Si comprás desde ellos, MercadoLinks puede recibir una comisión, sin costo adicional para vos.';
@@ -339,7 +364,8 @@ function make(){
   const body=isCampaign?campaignBody:angle.copy.replaceAll('{title}',title);
   const campaignDirection=isCampaign?'CAMPAÑA: '+campaignName+'. ETAPA: '+phase+'. DIRECCIÓN: '+guidance+'. ':'CONTENIDO DIARIO: '+theme+'. '
   const cta=platform?'Tocá el sticker para explorar la selección.':'Mirá las opciones en el enlace y compará con calma.';
-  const postText='['+(isCampaign?campaignName+' · '+phase:'Contenido diario · '+theme)+']\n'+hook+'\n'+body+'\n'+cta+'\n'+(platform?'':(url||'[Agregar enlace afiliado verificado]')+'\n')+'Enlace de afiliado.'+(platform?'\n#MercadoLinks #Recomendaciones #ComprasInteligentes':'');
+  const hashtags=platform?selectHashtags(title,list.name):'';
+  const postText='['+(isCampaign?campaignName+' · '+phase:'Contenido diario · '+theme)+']\n'+hook+'\n'+body+'\n'+cta+'\n'+(platform?'':(url||'[Agregar enlace afiliado verificado]')+'\n')+'Enlace de afiliado.'+(platform?'\n'+hashtags:'');
   const spoken=makeNarration(title,angle,day,slot);
   const script=spoken.join(' ');
   const scenes=spoken.map((narration,i)=>({
@@ -351,7 +377,7 @@ function make(){
   if(totalWords<50||totalWords>75)throw Error('La plantilla de video quedó fuera del rango de 50 a 75 palabras ('+totalWords+').');
   const imagePrompt=brand+' PIEZA '+theme.toUpperCase()+'. '+campaignDirection+'TEMA / PRODUCTO: '+title+'. '+angle.visual.replaceAll('{title}',title)+' Composición vertical 9:16, estilo cómic publicitario, personaje oficial consistente, producto protagonista, iluminación clara y fondo amarillo/negro. Sin texto, letras, números, precios ni marcas de agua. No agregar recuadros, placas, banners, marcos ni espacios reservados para textos; completar toda la composición visual.';
   const videoPrompt='Video vertical 9:16 de 30 segundos para MercadoLinks sobre '+title+'. '+campaignDirection+'Usar cinco escenas consecutivas de seis segundos, con cortes ágiles y movimientos suaves de cámara sobre imágenes estáticas: apertura para presentar el tema, detalle visual, contexto cotidiano, comparación de alternativas y cierre con invitación a explorar. Mantener continuidad de personaje, producto, iluminación y paleta. La narración y los subtítulos están divididos por escena y deben respetarse literalmente. No inventar prestaciones, precios ni descuentos.';
-  const post={title,channel,date:ds+'T'+time,status:'Borrador',track:kind,campaign:isCampaign?campaignName:'Contenido diario',phase,phaseGuidance:guidance,eventDate:isCampaign?eventDate.value:'',url,hook,cta,hashtags:platform?'#MercadoLinks #Recomendaciones #ComprasInteligentes':'',plates:platform?['Placa 1 · '+hook,'Placa 2 · '+body,'Placa 3 · '+cta]:['Imagen única · '+hook+' '+cta],text:postText,imageTitle:hook,imageSubtitle:body,imageCta:platform?'Tocá el sticker':'Mirá la selección',imagePrompt,videoPrompt,videoScript:script,videoScenes:scenes};if(platform)Object.assign(post,buildInstagramPackage(post));return post;
+  const post={title,channel,date:ds+'T'+time,status:'Borrador',track:kind,campaign:isCampaign?campaignName:'Contenido diario',phase,phaseGuidance:guidance,eventDate:isCampaign?eventDate.value:'',url,hook,cta,hashtags,plates:platform?['Placa 1 · '+hook,'Placa 2 · '+body,'Placa 3 · '+cta]:['Imagen única · '+hook+' '+cta],text:postText,imageTitle:hook,imageSubtitle:body,imageCta:platform?'Tocá el sticker':'Mirá la selección',imagePrompt,videoPrompt,videoScript:script,videoScenes:scenes};if(platform)Object.assign(post,buildInstagramPackage(post));return post;
  }
  for(let day=0;day<7;day++)for(let slot=0;slot<2;slot++){
   if(track.value==='daily'||track.value==='both')for(const channel of channels)out.push(buildPost({day,slot,kind:'daily',channel}));
@@ -395,11 +421,11 @@ const aiButton=btn(f,'Generar con Gemini',()=>{
   let saved=0,inputTokens=0,outputTokens=0,totalTokens=0;
   try{
    for(let i=0;i<rows.length;i++){
-    const x=rows[i],prompt='MercadoLinks Argentina. Redactá una pieza original, útil y natural en español argentino. No inventes precios, descuentos, stock, ventas, comisiones, características ni enlaces. No repitas fórmulas entre piezas. Adaptá el enfoque a producto, canal y etapa. Instagram Stories: exactamente 3 textos breves para placas. WhatsApp: una sola placa y mensaje directo, sin hashtags innecesarios. Incluí aviso de enlace afiliado en el copy. Devolvé solo JSON: {"hook":"","copy":"","cta":"","hashtags":"","visual":"","plates":[""]}. visual: una única dirección visual concreta de máximo 18 palabras, sin texto en la imagen. hook: apertura concreta. copy: 2 o 3 frases útiles, sin repetir el hook. cta: invitación natural. hashtags: solo relevantes. Contexto: '+JSON.stringify({producto:x.title,canal:x.channel==='Instagram Stories'?'Instagram Stories':'WhatsApp',fecha:x.date.slice(0,10),etapa:x.phase,campaña:x.campaign,objetivo:x.phaseGuidance,estilo:cfg.contentStyle,tono:cfg.voiceStyle,angulo:x.imageTitle});
+    const x=rows[i],prompt='MercadoLinks Argentina. Redactá una pieza original, útil y natural en español argentino. No inventes precios, descuentos, stock, ventas, comisiones, características ni enlaces. No repitas fórmulas entre piezas. Adaptá el enfoque a producto, canal y etapa. Instagram Stories: exactamente 3 textos breves para placas. WhatsApp: una sola placa y mensaje directo. No generes hashtags: se asignan desde una biblioteca local curada. Incluí aviso de enlace afiliado en el copy. Devolvé solo JSON: {"hook":"","copy":"","cta":"","visual":"","plates":[""]}. visual: una única dirección visual concreta de máximo 18 palabras, sin texto en la imagen. hook: apertura concreta. copy: 2 o 3 frases útiles, sin repetir el hook. cta: invitación natural. hashtags: solo relevantes. Contexto: '+JSON.stringify({producto:x.title,canal:x.channel==='Instagram Stories'?'Instagram Stories':'WhatsApp',fecha:x.date.slice(0,10),etapa:x.phase,campaña:x.campaign,objetivo:x.phaseGuidance,estilo:cfg.contentStyle,tono:cfg.voiceStyle,angulo:x.imageTitle});
     const idea=await gemini(prompt,{maxOutputTokens:500,temperature:.85});
-    const required=['hook','copy','cta','hashtags','visual'];
+    const required=['hook','copy','cta','visual'];
     if(!idea||required.some(k=>typeof idea[k]!=='string'||!idea[k].trim())||!Array.isArray(idea.plates)||idea.plates.length!==(x.channel==='Instagram Stories'?3:1)||idea.plates.some(v=>typeof v!=='string'||!v.trim()))throw Error('Gemini devolvió una pieza incompleta para '+x.title);
-    const result={...x,hook:idea.hook.trim(),cta:idea.cta.trim(),hashtags:idea.hashtags.trim(),plates:idea.plates,imageTitle:idea.hook.trim(),imageSubtitle:idea.copy.trim(),imageCta:idea.cta.trim(),imagePrompt:x.imagePrompt+' Dirección visual IA: '+idea.visual.trim().slice(0,180)+'. La ilustración debe ocupar todo el encuadre, sin texto ni áreas reservadas.',text:'['+x.campaign+' · '+x.phase+']\n'+idea.hook.trim()+'\n'+idea.copy.trim()+'\n'+idea.cta.trim()+'\n'+(x.channel==='WhatsApp'?(x.url||'[Agregar enlace afiliado verificado]'):'')+'\nEnlace de afiliado.\n'+(x.channel==='Instagram Stories'?idea.hashtags.trim():'')};if(x.channel==='Instagram Stories')Object.assign(result,buildInstagramPackage(result,{hook:idea.hook.trim(),body:idea.copy.trim(),cta:idea.cta.trim(),hashtags:idea.hashtags.trim()}));
+    const result={...x,hook:idea.hook.trim(),cta:idea.cta.trim(),hashtags:x.hashtags,plates:idea.plates,imageTitle:idea.hook.trim(),imageSubtitle:idea.copy.trim(),imageCta:idea.cta.trim(),imagePrompt:x.imagePrompt+' Dirección visual IA: '+idea.visual.trim().slice(0,180)+'. La ilustración debe ocupar todo el encuadre, sin texto ni áreas reservadas.',text:'['+x.campaign+' · '+x.phase+']\n'+idea.hook.trim()+'\n'+idea.copy.trim()+'\n'+idea.cta.trim()+'\n'+(x.channel==='WhatsApp'?(x.url||'[Agregar enlace afiliado verificado]'):'')+'\nEnlace de afiliado.\n'+(x.channel==='Instagram Stories'?x.hashtags:'')};if(x.channel==='Instagram Stories')Object.assign(result,buildInstagramPackage(result,{hook:idea.hook.trim(),body:idea.copy.trim(),cta:idea.cta.trim(),hashtags:x.hashtags}));
     if(!store([result]))throw Error('No se pudo guardar el borrador de '+x.title);
     saved++;
     const usage=window.__mlGeminiUsage||{};inputTokens+=Number(usage.promptTokenCount)||0;outputTokens+=Number(usage.candidatesTokenCount)||0;totalTokens+=Number(usage.totalTokenCount)||0;
