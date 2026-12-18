@@ -223,73 +223,64 @@ const voiceLabel=el('label','Estilo de narración',f);const voiceStyle=el('selec
 el('small','Las plantillas combinan estructuras diferentes y adaptan el guion al producto, el canal y el estilo elegido.',f);
 const b=el('button','Generar semana con plantillas',f);b.type='submit';
 const status=el('p','',main);const calendarButton=btn(main,'Ver semana y producir videos',()=>{page='Calendario';render();window.scrollTo(0,0)},'ml-plan-calendar-button');calendarButton.hidden=true;
-function makeNarration(title,angle,day,slot){
- const t=String(title||'esta categoría').trim(),styles={
-  story:[
-   'A veces buscamos '+t+' sin tener claro qué necesitamos realmente.',
-   'Por eso, antes de elegir, conviene pensar en el uso cotidiano.',
-   'Después, revisá las características y compará alternativas con un poco de calma.',
-   'En MercadoLinks reunimos opciones para que puedas explorar sin apurarte.',
-   'Entrá al enlace, consultá precio y disponibilidad actualizados y elegí con criterio.'
-  ],
-  question:[
-   '¿Estás buscando '+t+'? Empezá por identificar qué necesitás de verdad.',
-   '¿Lo usarías todos los días o solamente en momentos puntuales?',
-   'Esa respuesta te ayuda a comparar características y descartar opciones que no encajan.',
-   'En MercadoLinks podés explorar distintas alternativas y revisar cada publicación.',
-   'Consultá precio y disponibilidad actualizados en el enlace antes de decidir.'
-  ],
-  guide:[
-   'Para elegir '+t+', primero definí qué necesitás y para qué lo usarías.',
-   'Después, revisá las características que realmente influyen en tu decisión.',
-   'Compará alternativas, prestá atención a los detalles y leé cada descripción.',
-   'En MercadoLinks reunimos opciones para que tengas un punto de partida.',
-   'Abrí el enlace, consultá precio y disponibilidad actualizados y elegí con tranquilidad.'
-  ],
-  comparison:[
-   'Cuando compares '+t+', no te quedes solamente con la primera opción.',
-   'Mirá las características, el uso previsto y la información de cada publicación.',
-   'Una diferencia pequeña puede ser importante según lo que estés buscando.',
-   'En MercadoLinks te acercamos alternativas para revisar sin apurarte.',
-   'Consultá precio y disponibilidad actualizados en el enlace antes de elegir.'
-  ],
-  checklist:[
-   'Antes de elegir '+t+', hacé una pausa y revisá estos puntos.',
-   'Primero, confirmá que responda a la necesidad que tenés hoy.',
-   'Después, compará características y leé con atención la descripción completa.',
-   'En MercadoLinks podés explorar opciones y guardar tus favoritas.',
-   'Consultá precio y disponibilidad actualizados en el enlace antes de comprar.'
-  ],
-  direct:[
-   'Si buscás '+t+', en MercadoLinks reunimos opciones para explorar.',
-   'La idea es ayudarte a descubrir alternativas y revisar cada detalle.',
-   'Pensá en tu necesidad, compará características y elegí sin apuro.',
-   'No te guíes solo por una imagen: leé la información disponible.',
-   'Entrá al enlace y consultá precio y disponibilidad actualizados antes de decidir.'
-  ]
- };
- const keys=['story','question','guide','comparison','checklist','direct'];
- const selected=templateStyle.value==='auto'?keys[(day*2+slot)%keys.length]:templateStyle.value;
- const lines=[...(styles[selected]||styles.story)];
- if(voiceStyle.value==='energetic')lines[0]='¡Vamos con '+t+'! Primero, pensemos qué necesitás de verdad.';
- if(voiceStyle.value==='didactic')lines[0]='Para elegir '+t+', conviene empezar por definir lo más importante.';
- if(voiceStyle.value==='calm')lines[0]='Tomate un momento: para elegir '+t+', primero pensá qué necesitás.';
- if(voiceStyle.value==='expert')lines[0]='Una buena elección de '+t+' empieza por definir el uso que tendrá.';
- const followClosings=[
-  'Seguinos en @mercadolinks91 para descubrir más recomendaciones.',
-  'Encontrá nuevas ideas y opciones: seguinos en @mercadolinks91.',
-  'Para más recomendaciones, seguinos en @mercadolinks91.',
-  'Seguinos en @mercadolinks91 y descubrí nuevas opciones cada semana.',
-  'Si te sirvió esta guía, seguinos en @mercadolinks91.',
-  'Compartimos más hallazgos en @mercadolinks91. ¡Seguinos!',
-  '¿Querés más ideas? Seguinos en @mercadolinks91.'
+function buildNarrative(title,angle,day,slot,kind,campaignName,daysToEvent,listIndex){
+ const t=String(title||'esta categoría').trim();
+ const isCampaign=kind==='campaign';
+ const styles=[
+  {name:'Curiosidad',hook:'Hay un detalle de '+t+' que vale la pena mirar antes de elegir.',body:'No se trata de comprar por comprar: primero descubrí qué alternativas existen y cuáles responden a lo que necesitás.'},
+  {name:'Situación cotidiana',hook:'Pensá en ese momento del día en el que '+t+' podría hacerte la vida más simple.',body:'La clave está en encontrar una opción que encaje con tu rutina. Revisá qué ofrece cada publicación y compará según tu uso.'},
+  {name:'Pregunta',hook:'Si hoy tuvieras que elegir '+t+', ¿qué sería lo primero que mirarías?',body:'Puede ser el diseño, el tamaño, las características o simplemente que resuelva una necesidad concreta. Cada persona prioriza algo distinto.'},
+  {name:'Guía rápida',hook:'Antes de decidir sobre '+t+', hay tres cosas que conviene revisar.',body:'Definí para qué lo necesitás, leé las características disponibles y compará más de una alternativa. Así elegís con información y no solamente por impulso.'},
+  {name:'Comparación',hook:'Dos opciones pueden parecer parecidas, pero no necesariamente sirven para lo mismo.',body:'Cuando explores '+t+', prestá atención a las diferencias que realmente importan para tu uso y verificá los detalles en cada publicación.'},
+  {name:'Recomendación',hook:'Hoy te acercamos una selección de '+t+' para que tengas un punto de partida.',body:'No hay una opción perfecta para todo el mundo. Mirá las alternativas, pensá qué necesitás y quedate con la que mejor encaje con vos.'},
+  {name:'Mito y realidad',hook:'Un error común al buscar '+t+' es quedarse solamente con la primera impresión.',body:'Una foto puede llamar la atención, pero la descripción y las características también cuentan. Revisá la información completa antes de decidir.'},
+  {name:'Descubrimiento',hook:'Capaz todavía no habías considerado estas alternativas de '+t+'.',body:'Explorar distintas opciones ayuda a descubrir detalles que quizá no tenías en cuenta. Guardá las que te interesen y comparalas con tranquilidad.'}
  ];
- const closing=followClosings[(day*2+slot)%followClosings.length];
- // La invitación a seguir la cuenta es siempre la última frase y nunca se recorta.
- lines[4]+=' '+closing;
- return lines;
+ const seed=Math.abs((Number(listIndex)||0)*7+(Number(day)||0)*3+(Number(slot)||0)*5+(isCampaign?4:0));
+ const selected=templateStyle.value==='auto'?styles[seed%styles.length]:styles[['story','question','guide','comparison','checklist','direct'].indexOf(templateStyle.value)%styles.length]||styles[seed%styles.length];
+ let hook=selected.hook,body=selected.body;
+ if(isCampaign){
+  const countdown=daysToEvent>1?'Faltan '+daysToEvent+' días para '+campaignName+'.':daysToEvent===1?'Mañana comienza '+campaignName+'.':daysToEvent===0?'Hoy comienza '+campaignName+'.':'El inicio de '+campaignName+' fue hace '+Math.abs(daysToEvent)+' días.';
+  const campaignHooks=[
+   countdown+' Es buen momento para explorar '+t+' y guardar las opciones que te interesen.',
+   countdown+' ¿Ya sabés qué estás buscando? Hoy ponemos el foco en '+t+'.',
+   countdown+' Preparar una lista con tiempo te ayuda a comparar '+t+' sin apuro.',
+   countdown+' Antes de que llegue la fecha, revisá qué características necesitás en '+t+'.'
+  ];
+  hook=campaignHooks[seed%campaignHooks.length];
+  body=daysToEvent>0?'Estamos en la etapa de preparación: explorá alternativas, compará características y guardá tus favoritas. No damos por confirmados precios, descuentos ni disponibilidad.':daysToEvent===0?'La campaña comienza hoy. Revisá cada publicación y consultá directamente los precios y la disponibilidad actualizados antes de decidir.':'La fecha de inicio ya pasó. Todavía podés explorar '+t+', pero verificá que cada publicación y condición siga vigente.';
+ }
+ const voiceOpeners={
+  natural:['Vamos a mirar esto con calma.','Te propongo algo:','Hay varias formas de verlo.','Antes de pasar de largo, mirá esto.'],
+  energetic:['¡Atención a esta selección!','¡Vamos con nuevas opciones!','Hoy tenemos algo para explorar.','¡Tomá nota de estas alternativas!'],
+  didactic:['Empecemos por lo importante.','Veamos qué conviene revisar.','Hay algunos criterios que ayudan a elegir.','Primero, ordenemos la búsqueda.'],
+  calm:['Tomate un momento para mirar.','Elegir con calma también importa.','Sin apuro, revisemos las opciones.','A veces conviene detenerse y comparar.'],
+  expert:['La decisión empieza por identificar prioridades.','Conviene evaluar cada alternativa con criterio.','La información es clave antes de elegir.','Una buena comparación parte de necesidades claras.']
+ };
+ const openerList=voiceOpeners[voiceStyle.value]||voiceOpeners.natural;
+ const opener=openerList[(seed+2)%openerList.length];
+ const middle=[
+  'Mirá las características disponibles y preguntate cuáles son importantes para tu caso.',
+  'No te quedes solo con la imagen: revisá la descripción y los detalles de la publicación.',
+  'Comparar alternativas te permite entender qué ofrece cada una y qué necesitás realmente.',
+  'Guardá las opciones que te llamen la atención y volvé a revisarlas antes de decidir.'
+ ];
+ const brandLines=[
+  'En MercadoLinks reunimos ideas para ayudarte a explorar.',
+  'Desde MercadoLinks te acercamos alternativas para que compares.',
+  'La selección de hoy está pensada para que tengas más opciones a mano.',
+  'MercadoLinks te acompaña con ideas para buscar y comparar mejor.'
+ ];
+ const closings=[
+  'Entrá al enlace y consultá el precio y la disponibilidad actualizados.',
+  'Revisá la información vigente en el enlace antes de tomar una decisión.',
+  'Explorá la selección y elegí según lo que realmente necesitás.',
+  'Seguinos en @mercadolinks91 para descubrir nuevas selecciones.'
+ ];
+ const lines=[hook,opener+' '+body,middle[(seed+1)%middle.length],brandLines[(seed+2)%brandLines.length],closings[(seed+3)%closings.length]];
+ if(isCampaign&&daysToEvent===0)lines[4]='La campaña comienza hoy: consultá las condiciones, el precio y la disponibilidad directamente en cada publicación.';
+ return {style:selected.name,hook,body,spoken:lines};
 }
-
 // Biblioteca curada de 50 hashtags observados en búsquedas y guías de Instagram para Argentina.
 const HASHTAG_LIBRARY={
  general:['#MercadoLinks','#argentina','#buenosaires','#ofertas','#compras','#comprasonline','#ventasonline','#tiendaonline','#recomendaciones','#productos','#promociones','#ofertasonline','#comprasargentina','#ideaspararegalar'],
@@ -358,21 +349,22 @@ function make(){
   const title=product?.name||list.name||'Productos para explorar';
   const url=product?.url||list.url||'';
   const isCampaign=kind==='campaign';
-  const phase=isCampaign?(ds<eventDate.value?'Previa':ds===eventDate.value?'Día del evento':'Seguimiento'):'Contenido habitual';
-  const angle=angles[(day+slot)%angles.length];
+  const eventDelta=isCampaign?Math.round((Date.parse(eventDate.value+'T12:00:00Z')-Date.parse(ds+'T12:00:00Z'))/86400000):null;
+  const phase=isCampaign?(eventDelta>1?'Faltan '+eventDelta+' días':eventDelta===1?'Mañana comienza':eventDelta===0?'Comienza hoy':'Seguimiento · '+Math.abs(eventDelta)+' días después'):'Contenido habitual';
+  const angle=angles[(listIndex+day+slot)%angles.length];
   const campaignName=goal.value.trim()||'Campaña especial MercadoLinks';
-  const guidance=isCampaign?(phase==='Previa'?'Crear expectativa con ideas, guías y criterios de compra. No anunciar descuentos ni disponibilidad no verificados.':phase==='Día del evento'?'Comunicar únicamente datos comprobados. Si no hay precio o stock verificado, invitar a consultar la información actualizada.':'Retomar opciones vigentes, revisar enlaces y compartir recomendaciones útiles sin falsa urgencia.'):angle.copy.replaceAll('{title}',title);
+  const narrative=buildNarrative(title,angle,day,slot,kind,campaignName,eventDelta,listIndex);
+  const guidance=isCampaign?(eventDelta>0?'Crear expectativa gradual. Faltan '+eventDelta+' días para el inicio; invitar a explorar y comparar sin afirmar descuentos ni disponibilidad.':eventDelta===0?'La campaña comienza hoy. Comunicar solo información comprobada y dirigir a consultar precios y disponibilidad actualizados.':'La fecha de inicio pasó hace '+Math.abs(eventDelta)+' días. Evitar falsa urgencia y verificar vigencia de cada publicación.'):narrative.body;
   const platform=channel==='Instagram Stories';
   const time=timeOverride||(isCampaign?(slot?'18:00':'10:00'):(slot?'20:30':'12:30'));
-  const theme=angle.name;
-  const hook=isCampaign?(phase==='Previa'?'Se acerca '+campaignName+': explorá opciones de '+title+'.':phase==='Día del evento'?'Hoy revisá con atención las opciones de '+title+'.':'Después de '+campaignName+', volvé a revisar las opciones vigentes de '+title+'.'):angle.hook;
-  const campaignBody=phase==='Previa'?'Anticipate con una guía de '+title+': pensá qué necesitás, guardá alternativas y compará sus características. Todavía no damos por confirmados descuentos ni precios.':phase==='Día del evento'?'Si estás buscando '+title+', revisá la información de cada publicación y consultá directamente el precio y la disponibilidad actualizados. Solo compartimos datos comprobados.':'La campaña terminó, pero podés seguir explorando '+title+'. Revisá que cada publicación siga vigente y compará alternativas sin apuro.';
-  const body=isCampaign?campaignBody:angle.copy.replaceAll('{title}',title);
+  const theme=narrative.style;
+  const hook=narrative.hook;
+  const body=narrative.body;
   const campaignDirection=isCampaign?'CAMPAÑA: '+campaignName+'. ETAPA: '+phase+'. DIRECCIÓN: '+guidance+'. ':'CONTENIDO DIARIO: '+theme+'. '
   const cta=platform?'Tocá el sticker para explorar la selección.':'Mirá las opciones en el enlace y compará con calma.';
   const hashtags=platform?selectHashtags(title,list.name):'';
   const postText='['+(isCampaign?campaignName+' · '+phase:'Contenido diario · '+theme)+']\n'+hook+'\n'+body+'\n'+cta+'\n'+(platform?'':(url||'[Agregar enlace afiliado verificado]')+'\n')+'Enlace de afiliado.'+(platform?'\n'+hashtags:'');
-  const spoken=makeNarration(title,angle,day,slot);
+  const spoken=narrative.spoken;
   const script=spoken.join(' ');
   const scenes=spoken.map((narration,i)=>({
    start:i*6,end:(i+1)*6,narration,subtitle:narration,
@@ -383,7 +375,7 @@ function make(){
   if(totalWords<50||totalWords>75)throw Error('La plantilla de video quedó fuera del rango de 50 a 75 palabras ('+totalWords+').');
   const imagePrompt=brand+' PIEZA '+theme.toUpperCase()+'. '+campaignDirection+'TEMA / PRODUCTO: '+title+'. '+angle.visual.replaceAll('{title}',title)+' Composición vertical 9:16, estilo cómic publicitario, personaje oficial consistente, producto protagonista, iluminación clara y fondo amarillo/negro. Sin texto, letras, números, precios ni marcas de agua. No agregar recuadros, placas, banners, marcos ni espacios reservados para textos; completar toda la composición visual.';
   const videoPrompt='Video vertical 9:16 de 30 segundos para MercadoLinks sobre '+title+'. '+campaignDirection+'Usar cinco escenas consecutivas de seis segundos, con cortes ágiles y movimientos suaves de cámara sobre imágenes estáticas: apertura para presentar el tema, detalle visual, contexto cotidiano, comparación de alternativas y cierre con invitación a explorar. Mantener continuidad de personaje, producto, iluminación y paleta. La narración y los subtítulos están divididos por escena y deben respetarse literalmente. No inventar prestaciones, precios ni descuentos.';
-  const post={title,category:list.name,channel,date:ds+'T'+time,status:'Borrador',track:kind,campaign:isCampaign?campaignName:'Contenido diario',phase,phaseGuidance:guidance,eventDate:isCampaign?eventDate.value:'',url,hook,cta,hashtags,plates:platform?['Placa 1 · '+hook,'Placa 2 · '+body,'Placa 3 · '+cta]:['Imagen única · '+hook+' '+cta],text:postText,imageTitle:hook,imageSubtitle:body,imageCta:platform?'Tocá el sticker':'Mirá la selección',imagePrompt,videoPrompt,videoScript:script,videoScenes:scenes};if(platform)Object.assign(post,buildInstagramPackage(post));return post;
+  const post={title,category:list.name,channel,date:ds+'T'+time,status:'Borrador',track:kind,campaign:isCampaign?campaignName:'Contenido diario',phase,phaseGuidance:guidance,eventDate:isCampaign?eventDate.value:'',daysToEvent:isCampaign?eventDelta:null,narrativeStyle:theme,narrativeSeed:listIndex+'-'+day+'-'+slot+'-'+kind,url,hook,cta,hashtags,plates:platform?['Placa 1 · '+hook,'Placa 2 · '+body,'Placa 3 · '+cta]:['Imagen única · '+hook+' '+cta],text:postText,imageTitle:hook,imageSubtitle:body,imageCta:platform?'Tocá el sticker':'Mirá la selección',imagePrompt,videoPrompt,videoScript:script,videoScenes:scenes};if(platform)Object.assign(post,buildInstagramPackage(post));return post;
  }
  const totalIdeas=Math.max(14,lists.length),extraIdeas=totalIdeas-14;
  if((track.value==='campaign'||track.value==='both')&&!eventDate.value)throw Error('Elegí la fecha del evento para preparar la campaña especial.');
