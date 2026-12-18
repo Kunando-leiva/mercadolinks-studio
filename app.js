@@ -234,9 +234,15 @@ function buildNarrative(title,angle,day,slot,kind,campaignName,daysToEvent,listI
   {name:'Comparación',hook:'Dos opciones pueden parecer parecidas, pero no necesariamente sirven para lo mismo.',body:'Cuando explores '+t+', prestá atención a las diferencias que realmente importan para tu uso y verificá los detalles en cada publicación.'},
   {name:'Recomendación',hook:'Hoy te acercamos una selección de '+t+' para que tengas un punto de partida.',body:'No hay una opción perfecta para todo el mundo. Mirá las alternativas, pensá qué necesitás y quedate con la que mejor encaje con vos.'},
   {name:'Mito y realidad',hook:'Un error común al buscar '+t+' es quedarse solamente con la primera impresión.',body:'Una foto puede llamar la atención, pero la descripción y las características también cuentan. Revisá la información completa antes de decidir.'},
-  {name:'Descubrimiento',hook:'Capaz todavía no habías considerado estas alternativas de '+t+'.',body:'Explorar distintas opciones ayuda a descubrir detalles que quizá no tenías en cuenta. Guardá las que te interesen y comparalas con tranquilidad.'}
+  {name:'Descubrimiento',hook:'Capaz todavía no habías considerado estas alternativas de '+t+'.',body:'Explorar distintas opciones ayuda a descubrir detalles que quizá no tenías en cuenta. Guardá las que te interesen y comparalas con tranquilidad.'},
+  {name:'Decisión práctica',hook:'La pregunta no es cuál tiene más cosas, sino cuál necesitás para '+t+'.',body:'Separá lo imprescindible de lo accesorio. Esa pequeña lista de prioridades te ayuda a revisar opciones sin perderte entre detalles.'},
+  {name:'Antes de comprar',hook:'Un minuto de revisión puede cambiar cómo elegís '+t+'.',body:'Leé las condiciones, comprobá las características publicadas y verificá la información vigente. Después compará con tus prioridades.'},
+  {name:'Escenario',hook:'Imaginá que hoy necesitás resolver algo relacionado con '+t+'.',body:'¿Qué característica te facilitaría la búsqueda? Pensar primero en la situación concreta vuelve más útil la comparación.'},
+  {name:'Selección curada',hook:'No hace falta mirar todo: podés empezar por una selección de '+t+'.',body:'Tomá estas opciones como punto de partida. Abrí las publicaciones, revisá los detalles y descartá lo que no encaje con lo que buscás.'},
+  {name:'Pausa inteligente',hook:'Antes de sumar '+t+' al carrito, frená un segundo.',body:'Preguntate si responde a una necesidad real, si sus características te sirven y si la información de la publicación está clara.'},
+  {name:'La pregunta clave',hook:'¿Qué tendría que ofrecer '+t+' para que realmente valga la pena para vos?',body:'La respuesta depende de tu uso y tus prioridades. Por eso conviene comparar información concreta en lugar de decidir solo por apariencia.'}
  ];
- const seed=Math.abs((Number(listIndex)||0)*7+(Number(day)||0)*3+(Number(slot)||0)*5+(isCampaign?4:0));
+ const seed=Math.abs((Number(listIndex)||0)+(isCampaign?7:0));
  const selected=templateStyle.value==='auto'?styles[seed%styles.length]:styles[['story','question','guide','comparison','checklist','direct'].indexOf(templateStyle.value)%styles.length]||styles[seed%styles.length];
  let hook=selected.hook,body=selected.body;
  if(isCampaign){
