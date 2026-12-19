@@ -1,6 +1,6 @@
 /* MercadoLinks Studio · offline-first service worker */
-const SHELL_CACHE='ml-studio-shell-v75';
-const RUNTIME_CACHE='ml-studio-runtime-v75';
+const SHELL_CACHE='ml-studio-shell-v76';
+const RUNTIME_CACHE='ml-studio-runtime-v76';
 const EXTERNAL_PRECACHE=[
  'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/ort.min.js',
  'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/ort-wasm-simd-threaded.wasm',
@@ -11,7 +11,7 @@ const EXTERNAL_PRECACHE=[
 ];
 const SHELL=[
  './','./index.html','./app.js?v=campaign-copy-mxug0qgj',
- './video-editor.js?v=whisper-check-mxuj0co2','./piper-custom.js?v=multi-voice-v4',
+ './video-editor.js?v=whisper-check-fix-mxuj0vzs','./piper-custom.js?v=multi-voice-v4',
  './manifest.webmanifest','./icon.svg'
 ];
 self.addEventListener('install',event=>{
