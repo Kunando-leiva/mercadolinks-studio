@@ -254,7 +254,26 @@ function buildNarrative(title,angle,day,slot,kind,campaignName,daysToEvent,listI
    countdown+' Antes de que llegue la fecha, revisá qué características necesitás en '+t+'.'
   ];
   hook=campaignHooks[seed%campaignHooks.length];
-  body=daysToEvent>0?'Estamos en la etapa de preparación: explorá alternativas, compará características y guardá tus favoritas. No damos por confirmados precios, descuentos ni disponibilidad.':daysToEvent===0?'La campaña comienza hoy. Revisá cada publicación y consultá directamente los precios y la disponibilidad actualizados antes de decidir.':'La fecha de inicio ya pasó. Todavía podés explorar '+t+', pero verificá que cada publicación y condición siga vigente.';
+  const campaignBodies=daysToEvent>0?[
+   'Todavía hay tiempo para pensar qué necesitás de '+t+'. Armá tu propia lista de prioridades y revisá distintas alternativas antes de que llegue la fecha.',
+   'La cuenta regresiva ya empezó. Si '+t+' está entre tus intereses, este es un buen momento para conocer opciones y anotar qué características querés comparar.',
+   'Una campaña se disfruta más cuando sabés qué estás buscando. Explorá '+t+', identificá lo importante para vos y dejá la decisión final para cuando consultes las condiciones vigentes.',
+   '¿Ya tenés algo en mente? Usá estos días para investigar '+t+' y separar las opciones que realmente se ajustan a tu necesidad.',
+   'No hace falta esperar al último momento. Revisá con anticipación qué ofrece cada alternativa de '+t+' y prepará tus criterios de elección.',
+   'La previa también sirve para descubrir. Mirá distintas propuestas de '+t+' y prestá atención a los detalles que pueden hacer la diferencia en tu caso.',
+   'Antes de que llegue '+campaignName+', convertí la búsqueda de '+t+' en una lista concreta: qué necesitás, qué priorizás y qué querés comparar.'
+  ]:daysToEvent===0?[
+   'La fecha llegó. Si estás buscando '+t+', revisá las publicaciones disponibles y comprobá sus condiciones, precios y disponibilidad directamente en cada enlace.',
+   'Hoy es un buen momento para revisar '+t+' con tus prioridades claras. Consultá los datos vigentes en cada publicación antes de elegir.',
+   'La campaña comienza hoy. Compará las alternativas de '+t+' y verificá en el sitio de cada publicación qué condiciones están efectivamente disponibles.',
+   'Ya empezó '+campaignName+'. Explorá '+t+' sin apurarte: la información actualizada y las condiciones finales están en cada publicación.'
+  ]:[
+   'La fecha principal ya pasó, pero la búsqueda puede continuar. Revisá '+t+' y confirmá que cada publicación mantenga sus condiciones actuales.',
+   'Después de '+campaignName+', todavía podés comparar '+t+'. Comprobá precios, disponibilidad y vigencia directamente en los enlaces.',
+   '¿Seguís buscando '+t+'? Volvé a revisar las alternativas y fijate cuáles continúan publicadas con información actualizada.',
+   'La campaña quedó atrás; las decisiones siguen siendo tuyas. Explorá '+t+' y verificá qué opciones permanecen vigentes.'
+  ];
+  body=campaignBodies[seed%campaignBodies.length];
  }
  const voiceOpeners={
   natural:['Vamos a mirar esto con calma.','Te propongo algo:','Hay varias formas de verlo.','Antes de pasar de largo, mirá esto.'],
@@ -367,9 +386,24 @@ function make(){
   const hook=narrative.hook;
   const body=narrative.body;
   const campaignDirection=isCampaign?'CAMPAÑA: '+campaignName+'. ETAPA: '+phase+'. DIRECCIÓN: '+guidance+'. ':'CONTENIDO DIARIO: '+theme+'. '
-  const cta=platform?'Tocá el sticker para explorar la selección.':'Mirá las opciones en el enlace y compará con calma.';
+  const ctaOptions=platform?[
+   'Deslizá y abrí el enlace para ver los detalles.',
+   'Tocá el sticker y descubrí las alternativas.',
+   'Entrá desde el enlace y revisá cada opción.',
+   '¿Te interesa alguna? Abrí el enlace para conocerla.',
+   'Mirá la selección completa desde el sticker.',
+   'Explorá las opciones tocando el enlace.'
+  ]:[
+   'Abrí el enlace, revisá los detalles y compará.',
+   'Conocé la selección completa desde este enlace.',
+   'Entrá a la lista y encontrá las opciones que te interesan.',
+   'Revisá las alternativas y consultá sus condiciones actualizadas.',
+   'Explorá la lista; la información vigente está en cada publicación.',
+   'Mirá las opciones disponibles y elegí según tus prioridades.'
+  ];
+  const cta=ctaOptions[(listIndex*3+day*2+slot+(isCampaign?2:0))%ctaOptions.length];
   const hashtags=platform?selectHashtags(title,list.name):'';
-  const postText='['+(isCampaign?campaignName+' · '+phase:'Contenido diario · '+theme)+']\n'+hook+'\n'+body+'\n'+cta+'\n'+(platform?'':(url||'[Agregar enlace afiliado verificado]')+'\n')+'Enlace de afiliado.'+(platform?'\n'+hashtags:'');
+  const postText='['+(isCampaign?campaignName+' · '+phase:'Contenido diario · '+theme)+']\n'+hook+'\n'+body+'\n'+cta+(platform?'\n'+hashtags:'\n'+(url||'[Agregar enlace afiliado verificado]'));
   const spoken=narrative.spoken;
   const script=spoken.join(' ');
   const scenes=spoken.map((narration,i)=>({
