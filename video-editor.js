@@ -74,7 +74,7 @@ const verifyVoice=button(asrPanel,'Verificar que se diga todo el guion',()=>veri
 const asrStatus=add('p',asrPanel,'ml-video-asr-status','Todavía no se verificó el audio.');
 const asrResult=add('div',asrPanel,'ml-video-asr-result');asrResult.hidden=true;
 let asrPipelinePromise=null;
-function normalizeSpeech(text){return String(text||'').toLocaleLowerCase('es').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().split(/\\s+/).filter(Boolean)}
+function normalizeSpeech(text){return String(text||'').toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(Boolean)}
 function compareTranscript(expectedText,actualText){
  const expected=normalizeSpeech(expectedText),actual=normalizeSpeech(actualText);
  const rows=expected.length+1,cols=actual.length+1;
