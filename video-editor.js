@@ -67,6 +67,69 @@ const stop=button(right,'■ Detener prueba',()=>{audio.pause();audio.currentTim
 add('h3',right,'','5. Generar narración');
 const tts=button(right,'Generar voz para el video',()=>generateVoice(),'ml-video-primary');
 const audio=add('audio',right,'ml-video-audio');audio.controls=true;audio.hidden=true;audio.preservesPitch=true;audio.onloadedmetadata=()=>{audio.preservesPitch=true;audio.playbackRate=Number(speed.value)};
+const asrPanel=add('section',right,'ml-video-asr-panel');
+add('strong',asrPanel,'','Verificación de narración · Whisper');
+add('p',asrPanel,'ml-video-help','Transcribe el audio generado y lo compara con el guion. La primera vez descarga un modelo de reconocimiento local.');
+const verifyVoice=button(asrPanel,'Verificar que se diga todo el guion',()=>verifyNarration(),'ml-video-secondary');
+const asrStatus=add('p',asrPanel,'ml-video-asr-status','Todavía no se verificó el audio.');
+const asrResult=add('div',asrPanel,'ml-video-asr-result');asrResult.hidden=true;
+let asrPipelinePromise=null;
+function normalizeSpeech(text){return String(text||'').toLocaleLowerCase('es').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().split(/\\s+/).filter(Boolean)}
+function compareTranscript(expectedText,actualText){
+ const expected=normalizeSpeech(expectedText),actual=normalizeSpeech(actualText);
+ const rows=expected.length+1,cols=actual.length+1;
+ let prev=Array.from({length:cols},(_,j)=>j),curr=new Array(cols);
+ const back=new Array(rows);
+ for(let i=1;i<rows;i++){curr[0]=i;back[i]=new Uint8Array(cols);for(let j=1;j<cols;j++){const cost=expected[i-1]===actual[j-1]?0:1;const del=prev[j]+1,ins=curr[j-1]+1,sub=prev[j-1]+cost;const best=Math.min(del,ins,sub);curr[j]=best;back[i][j]=best===sub?0:best===del?1:2}const tmp=prev;prev=curr;curr=tmp}
+ let i=expected.length,j=actual.length,missing=[],extra=[],changed=[];
+ while(i>0||j>0){if(i>0&&j>0&&back[i][j]===0){if(expected[i-1]!==actual[j-1])changed.unshift({expected:expected[i-1],actual:actual[j-1]});i--;j--}else if(i>0&&(j===0||back[i][j]===1)){missing.unshift(expected[i-1]);i--}else{extra.unshift(actual[j-1]);j--}}
+ const distance=prev[actual.length],rate=expected.length?Math.max(0,1-distance/expected.length):1;
+ return {expectedWords:expected.length,recognizedWords:actual.length,missing,extra,changed,similarity:Math.round(rate*100),transcript:actualText};
+}
+async function loadAsr(){
+ if(asrPipelinePromise)return asrPipelinePromise;
+ asrStatus.textContent='Cargando el motor de reconocimiento y el modelo Whisper…';
+ asrPipelinePromise=(async()=>{
+  const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2');
+  env.allowLocalModels=false;env.useBrowserCache=true;
+  return pipeline('automatic-speech-recognition','onnx-community/whisper-tiny',{dtype:'q8'});
+ })();
+ try{return await asrPipelinePromise}catch(error){asrPipelinePromise=null;throw error}
+}
+function resampleMono(buffer,targetRate){
+ const channels=Array.from({length:buffer.numberOfChannels},(_,i)=>buffer.getChannelData(i));
+ const mono=new Float32Array(buffer.length);
+ for(const channel of channels)for(let i=0;i<buffer.length;i++)mono[i]+=channel[i]/channels.length;
+ if(buffer.sampleRate===targetRate)return mono;
+ const length=Math.ceil(mono.length*targetRate/buffer.sampleRate),out=new Float32Array(length),ratio=buffer.sampleRate/targetRate;
+ for(let i=0;i<length;i++){const pos=i*ratio,left=Math.floor(pos),right=Math.min(left+1,mono.length-1),fraction=pos-left;out[i]=mono[left]*(1-fraction)+mono[right]*fraction}
+ return out;
+}
+async function verifyNarration(){
+ if(!s.audioBuffer)return msg('Primero generá la narración.',true);
+ verifyVoice.disabled=true;tts.disabled=true;const old=verifyVoice.textContent;verifyVoice.textContent='Transcribiendo audio…';asrResult.hidden=true;
+ try{
+  const transcriber=await loadAsr();
+  asrStatus.textContent='Preparando audio mono a 16 kHz…';
+  const samples=resampleMono(s.audioBuffer,16000);
+  asrStatus.textContent='Whisper está escuchando la narración completa. Esto puede tardar…';
+  const output=await transcriber(samples,{sampling_rate:16000,language:'spanish',task:'transcribe',chunk_length_s:30,stride_length_s:5});
+  const transcript=String(output?.text||'').trim();if(!transcript)throw Error('Whisper no pudo reconocer palabras en el audio.');
+  const comparison=compareTranscript(script.value,transcript);
+  asrResult.replaceChildren();
+  const verdict=add('strong',asrResult,comparison.similarity>=94?'ml-asr-pass':'ml-asr-warn',comparison.similarity>=94?'Coincidencia alta: '+comparison.similarity+'%':'Revisar narración: '+comparison.similarity+'% de coincidencia');
+  add('p',asrResult,'','Guion: '+comparison.expectedWords+' palabras · Reconocidas: '+comparison.recognizedWords+' · Diferencias estimadas: '+(comparison.missing.length+comparison.extra.length+comparison.changed.length));
+  if(comparison.missing.length)add('p',asrResult,'','Posibles omisiones: '+comparison.missing.join(', '));
+  if(comparison.changed.length)add('p',asrResult,'','Palabras diferentes: '+comparison.changed.slice(0,20).map(x=>x.expected+' → '+x.actual).join(' · '));
+  if(comparison.extra.length)add('p',asrResult,'','Palabras adicionales reconocidas: '+comparison.extra.slice(0,20).join(', '));
+  add('details',asrResult,'').appendChild(Object.assign(document.createElement('summary'),{textContent:'Ver transcripción reconocida'}));
+  const details=asrResult.lastChild;add('p',details,'',transcript);
+  if(comparison.similarity<94)add('p',asrResult,'ml-video-help','El resultado es una estimación automática. Los nombres propios, marcas, números y pronunciaciones pueden producir diferencias; escuchá el audio antes de corregir el guion.');
+  asrResult.hidden=false;asrStatus.textContent='Verificación terminada. El audio no se modificó.';
+  console.info('[MercadoLinks ASR]',{similarity:comparison.similarity,expectedWords:comparison.expectedWords,recognizedWords:comparison.recognizedWords,missing:comparison.missing,changed:comparison.changed,transcript});
+ }catch(error){console.error('[MercadoLinks ASR]',error);asrStatus.textContent='No se pudo verificar: '+(error?.message||'error desconocido')+'. Comprobá la conexión para descargar el modelo e intentá nuevamente.';asrStatus.classList.add('error')}
+ finally{verifyVoice.disabled=false;tts.disabled=false;verifyVoice.textContent=old}
+}
 add('h3',right,'','6. Formato del video');
 const ratio=add('select',right,'ml-video-control');
 [['9:16','Vertical · Reels / Stories'],['1:1','Cuadrado'],['16:9','Horizontal']].forEach(([v,t])=>{const o=add('option',ratio,'',t);o.value=v});
@@ -154,7 +217,7 @@ async function restoreProject(){let local;try{local=await openVideoProjectDb();c
 
 window.addEventListener('ml-piper-status',event=>{if(tts.disabled||test.disabled)msg(String(event.detail||'Procesando audio en este dispositivo…'))});
 function revoke(){if(s.url)URL.revokeObjectURL(s.url);s.url=null;result.hidden=true}
-function invalidateAudio(){s.audioBlob=null;s.audioBuffer=null;render.disabled=true;audio.hidden=true;audio.removeAttribute('src');if(s.audioUrl)URL.revokeObjectURL(s.audioUrl);s.audioUrl=null;revoke()}
+function invalidateAudio(){s.audioBlob=null;s.audioBuffer=null;asrResult.replaceChildren();asrResult.hidden=true;asrStatus.textContent='El guion cambió. Generá una nueva voz para verificarla.';asrStatus.classList.remove('error');render.disabled=true;audio.hidden=true;audio.removeAttribute('src');if(s.audioUrl)URL.revokeObjectURL(s.audioUrl);s.audioUrl=null;revoke()}
 function paintPhotos(){thumbs.replaceChildren();s.photos.forEach((p,i)=>{const wrap=add('div',thumbs,'ml-video-thumb'),im=add('img',wrap,'');im.src=p.url;im.alt='Foto '+(i+1);const del=add('button',wrap,'','×');del.type='button';del.setAttribute('aria-label','Eliminar foto '+(i+1));del.onclick=()=>{URL.revokeObjectURL(p.url);s.photos.splice(i,1);paintPhotos();revoke();queueProjectSave();msg(s.photos.length+' fotos en el proyecto.')};wrap.append(im,del)});render.disabled=!s.photos.length||!s.audioBuffer}
 file.onchange=()=>{const remaining=Math.max(0,12-s.photos.length),chosen=[...file.files].filter(f=>/^image\/(jpeg|png|webp)$/.test(f.type)).slice(0,remaining);chosen.forEach(f=>{const url=URL.createObjectURL(f),img=new Image();img.onload=()=>{paintPhotos();drawCaptionPreview()};img.onerror=()=>{URL.revokeObjectURL(url);s.photos=s.photos.filter(p=>p.url!==url);paintPhotos();msg('No se pudo leer una de las imágenes. Probá con JPG o PNG.',true)};img.src=url;s.photos.push({file:f,url,img})});paintPhotos();drawCaptionPreview();revoke();queueProjectSave();msg(s.photos.length+' fotos cargadas. Máximo 12.');file.value=''};
 script.oninput=()=>{drawCaptionPreview();if(s.audioBuffer){invalidateAudio();msg('El guion cambió. Generá nuevamente la voz para mantenerla sincronizada.')}queueProjectSave()};
