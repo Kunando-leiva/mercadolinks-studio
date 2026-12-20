@@ -1,6 +1,6 @@
 /* MercadoLinks Studio · offline-first service worker */
-const SHELL_CACHE='ml-studio-shell-v85';
-const RUNTIME_CACHE='ml-studio-runtime-v85';
+const SHELL_CACHE='ml-studio-shell-v86';
+const RUNTIME_CACHE='ml-studio-runtime-v86';
 const EXTERNAL_PRECACHE=[
  'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/ort.min.js',
  'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/ort-wasm-simd-threaded.wasm',
@@ -10,8 +10,8 @@ const EXTERNAL_PRECACHE=[
  'https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_AR/daniela/high/es_AR-daniela-high.onnx.json'
 ];
 const SHELL=[
- './','./index.html','./app.js?v=ollama-readiness-v1',
- './video-editor.js?v=audio-first-visuals-v1','./piper-custom.js?v=multi-voice-v4',
+ './','./index.html','./app.js?v=ollama-config-forward-v2',
+ './video-editor.js?v=three-image-prompts-v2','./piper-custom.js?v=multi-voice-v4',
  './manifest.webmanifest','./icon.svg'
 ];
 self.addEventListener('install',event=>{
