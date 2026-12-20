@@ -452,8 +452,9 @@ const aiButton=btn(f,'Generar con IA seleccionada',()=>{
  const cfg={date:date.value,channel:mode.value,track:track.value,campaign:goal.value.trim(),eventDate:eventDate.value,contentStyle:templateStyle.value,voiceStyle:voiceStyle.value};
  const overlay=el('div',null,document.body);overlay.className='ml-ai-confirm-overlay';overlay.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(8,12,20,.78);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
  const dialog=el('section',null,overlay);dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','ml-ai-confirm-title');dialog.style.cssText='width:min(100%,560px);max-height:90vh;overflow:auto;background:var(--panel,#fff);color:var(--ink,#16181d);border:1px solid var(--line,#ddd);border-radius:20px;padding:22px;box-shadow:0 24px 80px rgba(0,0,0,.35)';
- el('h2','Antes de generar con Gemini',dialog).id='ml-ai-confirm-title';
- el('p','Revisá las opciones. Gemini todavía no fue llamado y no se consumieron tokens.',dialog);
+ const providerLabel=aiProvider==='ollama'?'Ollama local':'Gemini';const modelLabel=aiProvider==='ollama'?ollamaModel:geminiModel;
+ el('h2','Antes de generar con '+providerLabel,dialog).id='ml-ai-confirm-title';
+ el('p','Revisá las opciones. '+providerLabel+' todavía no fue llamado y aún no se consumieron recursos de generación.',dialog);
  const summary=el('div',null,dialog);summary.style.cssText='display:grid;gap:9px;margin:16px 0';
  const row=(label,value)=>{const item=el('div',null,summary);item.style.cssText='padding:10px 12px;border-radius:10px;background:var(--bg,#f2f3f5)';const strong=el('strong',label+': ',item);el('span',value,item)};
  row('Semana desde',new Date(cfg.date+'T12:00:00').toLocaleDateString('es-AR'));
@@ -465,8 +466,11 @@ const aiButton=btn(f,'Generar con IA seleccionada',()=>{
  row('Listas disponibles',String(db.lists.length));
  row('Ideas semanales',String(Math.max(14,db.lists.length)));
  row('Borradores nuevos',String(rows.length));
- row('Llamadas estimadas a Gemini',String(rows.length)+' · una por publicación para guardar cada resultado por separado');
- const note=el('p','Las plantillas se preparan en el dispositivo. Gemini solo redactará el contenido comercial breve; las escenas, los prompts visuales y el guion de voz se construirán localmente para reducir tokens.',dialog);note.style.cssText='font-size:13px;line-height:1.5;opacity:.85';
+ row('Motor de IA',providerLabel);
+ row('Modelo',modelLabel);
+ row('Solicitudes estimadas a '+providerLabel,String(rows.length)+' · una por publicación');
+ const noteText=aiProvider==='ollama'?'Las plantillas, escenas, prompts visuales y guiones se preparan en este dispositivo. Ollama redactará el contenido comercial en tu PC; no se enviarán estas solicitudes a Gemini.':'Las plantillas se preparan en el dispositivo. Gemini redactará el contenido comercial breve; las escenas, los prompts visuales y el guion de voz se construirán localmente para reducir tokens.';
+ const note=el('p',noteText,dialog);note.style.cssText='font-size:13px;line-height:1.5;opacity:.85';
  const actions=el('div',null,dialog);actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:18px';
  const close=()=>overlay.remove();
  btn(actions,'Cancelar',close);
@@ -479,14 +483,15 @@ const aiButton=btn(f,'Generar con IA seleccionada',()=>{
     const x=rows[i],prompt='MercadoLinks Argentina. Redactá una pieza original, útil y natural en español argentino. No inventes precios, descuentos, stock, ventas, comisiones, características ni enlaces. No repitas fórmulas entre piezas. Adaptá el enfoque a producto, canal y etapa. Instagram Stories: exactamente 3 textos breves para placas. WhatsApp: una sola placa y mensaje directo. No generes hashtags: se asignan desde una biblioteca local curada. Incluí aviso de enlace afiliado en el copy. Devolvé solo JSON: {"hook":"","copy":"","cta":"","visual":"","plates":[""]}. visual: una única dirección visual concreta de máximo 18 palabras, sin texto en la imagen. hook: apertura concreta. copy: 2 o 3 frases útiles, sin repetir el hook. cta: invitación natural. Contexto: '+JSON.stringify({producto:x.title,canal:x.channel==='Instagram Stories'?'Instagram Stories':'WhatsApp',fecha:x.date.slice(0,10),etapa:x.phase,campaña:x.campaign,objetivo:x.phaseGuidance,estilo:cfg.contentStyle,tono:cfg.voiceStyle,angulo:x.imageTitle});
     const idea=await gemini(prompt,{maxOutputTokens:500,temperature:.85});
     const required=['hook','copy','cta','visual'];
-    if(!idea||required.some(k=>typeof idea[k]!=='string'||!idea[k].trim())||!Array.isArray(idea.plates)||idea.plates.length!==(x.channel==='Instagram Stories'?3:1)||idea.plates.some(v=>typeof v!=='string'||!v.trim()))throw Error('Gemini devolvió una pieza incompleta para '+x.title);
+    if(!idea||required.some(k=>typeof idea[k]!=='string'||!idea[k].trim())||!Array.isArray(idea.plates)||idea.plates.length!==(x.channel==='Instagram Stories'?3:1)||idea.plates.some(v=>typeof v!=='string'||!v.trim()))throw Error(providerLabel+' devolvió una pieza incompleta para '+x.title);
     const result={...x,hook:idea.hook.trim(),cta:idea.cta.trim(),hashtags:x.hashtags,plates:idea.plates,imageTitle:idea.hook.trim(),imageSubtitle:idea.copy.trim(),imageCta:idea.cta.trim(),imagePrompt:x.imagePrompt+' Dirección visual IA: '+idea.visual.trim().slice(0,180)+'. La ilustración debe ocupar todo el encuadre, sin texto ni áreas reservadas.',text:'['+x.campaign+' · '+x.phase+']\n'+idea.hook.trim()+'\n'+idea.copy.trim()+'\n'+idea.cta.trim()+'\n'+(x.channel==='WhatsApp'?(x.url||'[Agregar enlace afiliado verificado]'):'')+'\nEnlace de afiliado.\n'+(x.channel==='Instagram Stories'?x.hashtags:'')};if(x.channel==='Instagram Stories')Object.assign(result,buildInstagramPackage(result,{hook:idea.hook.trim(),body:idea.copy.trim(),cta:idea.cta.trim(),hashtags:x.hashtags}));
     if(!store([result]))throw Error('No se pudo guardar el borrador de '+x.title);
     saved++;
-    const usage=window.__mlGeminiUsage||{};inputTokens+=Number(usage.promptTokenCount)||0;outputTokens+=Number(usage.candidatesTokenCount)||0;totalTokens+=Number(usage.totalTokenCount)||0;
-    status.textContent='Guardadas '+saved+'/'+rows.length+' · tokens reportados: '+inputTokens+' entrada / '+outputTokens+' salida / '+totalTokens+' total.';
+    const usage=aiProvider==='ollama'?(window.__mlOllamaUsage||{}):(window.__mlGeminiUsage||{});
+    inputTokens+=Number(aiProvider==='ollama'?usage.prompt_eval_count:usage.promptTokenCount)||0;outputTokens+=Number(aiProvider==='ollama'?usage.eval_count:usage.candidatesTokenCount)||0;totalTokens=inputTokens+outputTokens;
+    status.textContent='Guardadas '+saved+'/'+rows.length+(aiProvider==='ollama'?' · '+providerLabel+' · '+modelLabel+' · tokens procesados localmente: '+totalTokens:' · tokens informados por Gemini: '+totalTokens)+'.';
    }
-   status.textContent='Listo: '+saved+' borradores guardados. Consumo informado por Gemini: '+inputTokens+' tokens de entrada y '+outputTokens+' de salida ('+totalTokens+' total).';
+   status.textContent='Listo: '+saved+' borradores guardados con '+providerLabel+' ('+modelLabel+'). '+(aiProvider==='ollama'?'Procesamiento local completado. Tokens procesados: '+inputTokens+' entrada y '+outputTokens+' salida ('+totalTokens+' total).':'Consumo informado por Gemini: '+inputTokens+' tokens de entrada y '+outputTokens+' de salida ('+totalTokens+' total).');
   }catch(e){status.textContent='Generación interrumpida: '+e.message+'. Se conservaron los borradores guardados; al reintentar se omitirán los horarios existentes.'}
   finally{aiButton.disabled=false;b.disabled=false}
  });
