@@ -10,7 +10,7 @@ const EXTERNAL_PRECACHE=[
  'https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_AR/daniela/high/es_AR-daniela-high.onnx.json'
 ];
 const SHELL=[
- './','./index.html','./app.js?v=ollama-local-v1',
+ './','./index.html','./app.js?v=ollama-test-fix-v2',
  './video-editor.js?v=whisper-check-fix-mxuj0vzs','./piper-custom.js?v=multi-voice-v4',
  './manifest.webmanifest','./icon.svg'
 ];
