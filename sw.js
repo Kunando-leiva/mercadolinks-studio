@@ -1,6 +1,6 @@
 /* MercadoLinks Studio · offline-first service worker */
-const SHELL_CACHE='ml-studio-shell-v77';
-const RUNTIME_CACHE='ml-studio-runtime-v77';
+const SHELL_CACHE='ml-studio-shell-v78';
+const RUNTIME_CACHE='ml-studio-runtime-v78';
 const EXTERNAL_PRECACHE=[
  'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/ort.min.js',
  'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/ort-wasm-simd-threaded.wasm',
