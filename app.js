@@ -481,9 +481,17 @@ const aiButton=btn(f,'Generar con IA seleccionada',()=>{
   try{
    for(let i=0;i<rows.length;i++){
     const x=rows[i],prompt='MercadoLinks Argentina. Redactá una pieza original, útil y natural en español argentino. No inventes precios, descuentos, stock, ventas, comisiones, características ni enlaces. No repitas fórmulas entre piezas. Adaptá el enfoque a producto, canal y etapa. Instagram Stories: exactamente 3 textos breves para placas. WhatsApp: una sola placa y mensaje directo. No generes hashtags: se asignan desde una biblioteca local curada. Incluí aviso de enlace afiliado en el copy. Devolvé solo JSON: {"hook":"","copy":"","cta":"","visual":"","plates":[""]}. visual: una única dirección visual concreta de máximo 18 palabras, sin texto en la imagen. hook: apertura concreta. copy: 2 o 3 frases útiles, sin repetir el hook. cta: invitación natural. Contexto: '+JSON.stringify({producto:x.title,canal:x.channel==='Instagram Stories'?'Instagram Stories':'WhatsApp',fecha:x.date.slice(0,10),etapa:x.phase,campaña:x.campaign,objetivo:x.phaseGuidance,estilo:cfg.contentStyle,tono:cfg.voiceStyle,angulo:x.imageTitle});
-    const idea=await gemini(prompt,{maxOutputTokens:500,temperature:.85});
-    const required=['hook','copy','cta','visual'];
-    if(!idea||required.some(k=>typeof idea[k]!=='string'||!idea[k].trim())||!Array.isArray(idea.plates)||idea.plates.length!==(x.channel==='Instagram Stories'?3:1)||idea.plates.some(v=>typeof v!=='string'||!v.trim()))throw Error(providerLabel+' devolvió una pieza incompleta para '+x.title);
+    const expectedPlates=x.channel==='Instagram Stories'?3:1;
+    const validateIdea=value=>{const missing=['hook','copy','cta','visual'].filter(k=>typeof value?.[k]!=='string'||!value[k].trim());if(!Array.isArray(value?.plates)||value.plates.length!==expectedPlates||value.plates.some(v=>typeof v!=='string'||!v.trim()))missing.push('plates ('+expectedPlates+' textos)');return missing};
+    let idea=await gemini(prompt,{maxOutputTokens:900,temperature:.35});
+    let missing=validateIdea(idea);
+    if(missing.length){
+     const repair='Corregí el objeto JSON incompleto. Devolvé ÚNICAMENTE un objeto JSON válido, sin Markdown ni explicaciones, con estas claves obligatorias: hook (string), copy (string), cta (string), visual (string de máximo 18 palabras), plates (array de exactamente '+expectedPlates+' strings breves). No omitas ninguna clave. No uses null ni arrays vacíos. Conservá lo que ya esté bien y completá lo faltante. Producto: '+x.title+'. Canal: '+x.channel+'. Respuesta incompleta: '+JSON.stringify(idea||{})+'. Claves faltantes o inválidas: '+missing.join(', ')+'.';
+     idea=await gemini(repair,{maxOutputTokens:900,temperature:.2});
+     missing=validateIdea(idea);
+    }
+    if(missing.length)throw Error(providerLabel+' no completó '+x.title+'. Campos inválidos: '+missing.join(', ')+'. Se intentó una corrección automática.');
+
     const result={...x,hook:idea.hook.trim(),cta:idea.cta.trim(),hashtags:x.hashtags,plates:idea.plates,imageTitle:idea.hook.trim(),imageSubtitle:idea.copy.trim(),imageCta:idea.cta.trim(),imagePrompt:x.imagePrompt+' Dirección visual IA: '+idea.visual.trim().slice(0,180)+'. La ilustración debe ocupar todo el encuadre, sin texto ni áreas reservadas.',text:'['+x.campaign+' · '+x.phase+']\n'+idea.hook.trim()+'\n'+idea.copy.trim()+'\n'+idea.cta.trim()+'\n'+(x.channel==='WhatsApp'?(x.url||'[Agregar enlace afiliado verificado]'):'')+'\nEnlace de afiliado.\n'+(x.channel==='Instagram Stories'?x.hashtags:'')};if(x.channel==='Instagram Stories')Object.assign(result,buildInstagramPackage(result,{hook:idea.hook.trim(),body:idea.copy.trim(),cta:idea.cta.trim(),hashtags:x.hashtags}));
     if(!store([result]))throw Error('No se pudo guardar el borrador de '+x.title);
     saved++;
