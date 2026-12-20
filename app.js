@@ -477,18 +477,19 @@ const aiButton=btn(f,'Generar con IA seleccionada',()=>{
  btn(actions,'Editar opciones',()=>{close();f.scrollIntoView({behavior:'smooth',block:'start'});date.focus()});
  btn(actions,'Confirmar y generar',async()=>{
   overlay.remove();aiButton.disabled=true;b.disabled=true;status.textContent='Generando contenido optimizado…';
-  let saved=0,inputTokens=0,outputTokens=0,totalTokens=0;
+  let saved=0,inputTokens=0,outputTokens=0,totalTokens=0;window.__mlWeeklyFallbacks=0;
   try{
    for(let i=0;i<rows.length;i++){
     const x=rows[i],prompt='MercadoLinks Argentina. Redactá una pieza original, útil y natural en español argentino. No inventes precios, descuentos, stock, ventas, comisiones, características ni enlaces. No repitas fórmulas entre piezas. Adaptá el enfoque a producto, canal y etapa. Instagram Stories: exactamente 3 textos breves para placas. WhatsApp: una sola placa y mensaje directo. No generes hashtags: se asignan desde una biblioteca local curada. Incluí aviso de enlace afiliado en el copy. Devolvé solo JSON: {"hook":"","copy":"","cta":"","visual":"","plates":[""]}. visual: una única dirección visual concreta de máximo 18 palabras, sin texto en la imagen. hook: apertura concreta. copy: 2 o 3 frases útiles, sin repetir el hook. cta: invitación natural. Contexto: '+JSON.stringify({producto:x.title,canal:x.channel==='Instagram Stories'?'Instagram Stories':'WhatsApp',fecha:x.date.slice(0,10),etapa:x.phase,campaña:x.campaign,objetivo:x.phaseGuidance,estilo:cfg.contentStyle,tono:cfg.voiceStyle,angulo:x.imageTitle});
     const expectedPlates=x.channel==='Instagram Stories'?3:1;
     const ideaSchema={type:'object',properties:{hook:{type:'string'},copy:{type:'string'},cta:{type:'string'},visual:{type:'string'},plates:{type:'array',items:{type:'string'},minItems:expectedPlates,maxItems:expectedPlates}},required:['hook','copy','cta','visual','plates'],additionalProperties:false};
     const validateIdea=value=>{const missing=['hook','copy','cta','visual'].filter(k=>typeof value?.[k]!=='string'||!value[k].trim());if(!Array.isArray(value?.plates)||value.plates.length!==expectedPlates||value.plates.some(v=>typeof v!=='string'||!v.trim()))missing.push('plates ('+expectedPlates+' textos)');return missing};
-    let idea=await gemini(prompt,{maxOutputTokens:900,temperature:.25,format:ideaSchema});
+    let idea;
+    try{idea=await gemini(prompt,{maxOutputTokens:900,temperature:.25,format:ideaSchema})}catch(error){if(aiProvider==='ollama'&&/no devolvió JSON válido/i.test(error.message))idea={};else throw error}
     let missing=validateIdea(idea);
     if(missing.length){
      const repair='Corregí el objeto JSON incompleto. Devolvé ÚNICAMENTE un objeto JSON válido, sin Markdown ni explicaciones, con estas claves obligatorias: hook (string), copy (string), cta (string), visual (string de máximo 18 palabras), plates (array de exactamente '+expectedPlates+' strings breves). No omitas ninguna clave. No uses null ni arrays vacíos. Conservá lo que ya esté bien y completá lo faltante. Producto: '+x.title+'. Canal: '+x.channel+'. Respuesta incompleta: '+JSON.stringify(idea||{})+'. Claves faltantes o inválidas: '+missing.join(', ')+'.';
-     idea=await gemini(repair,{maxOutputTokens:900,temperature:.1,format:ideaSchema});
+     try{idea=await gemini(repair,{maxOutputTokens:900,temperature:.1,format:ideaSchema})}catch(error){idea={}}
      missing=validateIdea(idea);
     }
     if(missing.length){
