@@ -343,7 +343,7 @@ function buildVoiceNarrative(title,seed,context={}){
  const product=String(title||'esta selección').trim(),category=String(context.category||'').trim();
  const campaign=!!context.isCampaign,campaignName=String(context.campaignName||'la campaña');
  const subject=product.toLocaleLowerCase('es');
- const categoryKey=(category+' '+product).normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
+ const categoryKey=(category+' '+product).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const scenes={
   mascotas:'la rutina con tu compañero de cuatro patas',
   hogar:'ese rincón de la casa que pide una solución práctica',
@@ -430,7 +430,7 @@ function buildVoiceNarrative(title,seed,context={}){
    'Prepararte no garantiza una oferta: te ayuda a reconocer si una condición realmente te conviene.'
   ]});
  }
- const normalize=x=>String(x||'').toLocaleLowerCase('es').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').split(/\\s+/).filter(Boolean);
+ const normalize=x=>String(x||'').toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);
  const similarity=(a,b)=>{
   const aa=normalize(a),bb=normalize(b);
   const grams=x=>new Set(x.slice(0,-1).map((v,i)=>v+' '+x[i+1]));
@@ -447,7 +447,7 @@ function buildVoiceNarrative(title,seed,context={}){
  let chosen=ordered[0].candidate;
  const text=chosen.lines.join(' ');
  const wordCount=countVoiceWords(text);
- const opening=chosen.lines[0].split(/\\s+/).slice(0,5).join(' ');
+ const opening=chosen.lines[0].split(/\s+/).slice(0,5).join(' ');
  return {style:chosen.name,lines:chosen.lines,text,wordCount,angle:chosen.name,opening,similarity:history.length?Math.max(...history.map(h=>similarity(text,h))):0,fingerprint:normalize(text).join(' ')};
 }
 function splitVoiceNarrative(value){
