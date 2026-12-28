@@ -350,14 +350,14 @@ function buildVoiceNarrative(title,seed,context={}){
  const categoryKey=(category+' '+product).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const scenes={
   mascotas:'la rutina con tu compañero de cuatro patas',
-  hogar:'ese rincón de la casa que pide una solución práctica',
-  electrodomesticos:'una tarea doméstica que aparece justo cuando menos tiempo tenés',
-  tecnologia:'ese momento en que necesitás que tus dispositivos acompañen lo que estás haciendo',
-  gaming:'una partida con amigos en la que cada detalle del equipo cuenta',
-  fitness:'el momento de entrenar y sostener el ritmo que te propusiste',
-  cocina:'la preparación de una comida en un día bastante ocupado',
-  moda:'armar un conjunto que se sienta propio y funcione en tu día',
-  default:'una situación concreta de tu día en la que esta categoría puede tener sentido'
+  hogar:'un rincón de casa que necesita orden',
+  electrodomesticos:'esa tarea doméstica que siempre vuelve',
+  tecnologia:'el momento de usar tus dispositivos',
+  gaming:'una partida con amigos',
+  fitness:'el entrenamiento que querés sostener',
+  cocina:'preparar algo rico con poco tiempo',
+  moda:'armar un conjunto para tu día',
+  default:'una necesidad concreta de tu rutina'
  };
  const scene=/mascot|perro|gato|canino|felino/.test(categoryKey)?scenes.mascotas:
   /electro|aspiradora|heladera|lavarropa|ventilador/.test(categoryKey)?scenes.electrodomesticos:
@@ -369,7 +369,7 @@ function buildVoiceNarrative(title,seed,context={}){
   /moda|ropa|zapatilla|calzado|cartera/.test(categoryKey)?scenes.moda:scenes.default;
  const candidates=[
   {name:'Escena cotidiana',lines:[
-   'Son las seis de la tarde y aparece otra vez '+scene+'.',
+   'Son las seis: '+scene+'.',
    'En esa situación, '+product+' entra en la conversación como una opción para investigar.',
    'No hace falta imaginar resultados: primero pensá qué tarea querés resolver y cómo la encarás hoy.',
    'Después mirá qué información concreta ofrece esta publicación y anotá lo que todavía necesitás confirmar.',
