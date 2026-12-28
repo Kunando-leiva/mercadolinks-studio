@@ -439,7 +439,7 @@ function buildVoiceNarrative(title,seed,context={}){
   return common/(A.size+B.size-common);
  };
  const history=Array.isArray(context.previousScripts)?context.previousScripts:[];
- const ordered=candidates.map((candidate,i)=>({candidate,index:(Math.abs(Number(seed)||0)+i)%candidates.length}));
+ const ordered=candidates.map((candidate,i)=>({candidate:candidates[(Math.abs(Number(seed)||0)+i)%candidates.length],index:i}));
  ordered.sort((a,b)=>{
   const score=x=>history.length?Math.max(...history.map(h=>similarity(x.candidate.lines.join(' '),h))):0;
   return score(a)-score(b);
