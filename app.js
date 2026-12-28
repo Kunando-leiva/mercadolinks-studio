@@ -336,12 +336,152 @@ function selectHashtags(title='',category=''){
  return shuffle(result).slice(0,5).join(' ');
 }
 
+
+const VOICE_MIN_WORDS=55,VOICE_TARGET_WORDS=65,VOICE_MAX_WORDS=75;
+function countVoiceWords(value){return String(value||'').trim().split(/\s+/).filter(Boolean).length};
+function voiceTextSimilarity(a,b){
+ const normalize=value=>String(value||'').toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);
+ const grams=value=>{const tokens=normalize(value),set=new Set();for(let i=0;i<tokens.length-1;i++)set.add(tokens[i]+' '+tokens[i+1]);return set};
+ const A=grams(a),B=grams(b);if(!A.size||!B.size)return 0;let common=0;for(const gram of A)if(B.has(gram))common++;return common/(A.size+B.size-common);
+}
+function buildVoiceNarrative(title,seed,context={}){
+ const product=String(title||'esta selección').trim(),category=String(context.category||'').trim();
+ const campaign=!!context.isCampaign,campaignName=String(context.campaignName||'la campaña');
+ const categoryKey=(category+' '+product).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const scenes={
+  mascotas:'la rutina con tu compañero de cuatro patas',
+  hogar:'un rincón de casa que necesita orden',
+  electrodomesticos:'esa tarea doméstica que siempre vuelve',
+  tecnologia:'el momento de usar tus dispositivos',
+  gaming:'una partida con amigos',
+  fitness:'el entrenamiento que querés sostener',
+  cocina:'preparar algo rico con poco tiempo',
+  moda:'armar un conjunto para tu día',
+  default:'una necesidad concreta de tu rutina'
+ };
+ const scene=/mascot|perro|gato|canino|felino/.test(categoryKey)?scenes.mascotas:
+  /electro|aspiradora|heladera|lavarropa|ventilador/.test(categoryKey)?scenes.electrodomesticos:
+  /hogar|deco|mueble|lampara|organizador/.test(categoryKey)?scenes.hogar:
+  /tecnolog|celular|notebook|auricular|tablet|comput/.test(categoryKey)?scenes.tecnologia:
+  /gaming|videojuego|consola/.test(categoryKey)?scenes.gaming:
+  /fitness|gym|entren|deport|yoga/.test(categoryKey)?scenes.fitness:
+  /cocina|sarten|olla|freidora|cafetera|licuadora/.test(categoryKey)?scenes.cocina:
+  /moda|ropa|zapatilla|calzado|cartera/.test(categoryKey)?scenes.moda:scenes.default;
+ const candidates=[
+  {name:'Escena cotidiana',lines:[
+   'Son las seis: '+scene+'.',
+   'En esa situación, '+product+' entra en la conversación como una opción para investigar.',
+   'No hace falta imaginar resultados: primero pensá qué tarea querés resolver y cómo la encarás hoy.',
+   'Después mirá qué información concreta ofrece esta publicación y anotá lo que todavía necesitás confirmar.',
+   'Si coincide con tus prioridades, guardala; si no, seguí buscando sin comprar por impulso.'
+  ]},
+  {name:'Problema y decisión',lines:[
+   'Hay una pregunta bastante más útil que “¿cuál está de moda?” cuando buscás '+product+'.',
+   'La pregunta es qué problema concreto querés resolver y qué presupuesto tenés disponible.',
+   'Con eso claro, podés descartar opciones que no encajan antes de perder tiempo comparando.',
+   'Revisá las características informadas, las condiciones de compra y los datos que todavía falte verificar.',
+   'La publicación tiene la información específica; usala para decidir, no para adivinar.'
+  ]},
+  {name:'Desafío de elección',lines:[
+   'Te propongo un desafío: elegí tres cosas que sí o sí necesitás de '+product+'.',
+   'Ahora separá esas prioridades de los detalles que solamente llaman la atención en una foto.',
+   'Esa lista cambia la búsqueda porque te da un criterio propio para evaluar alternativas.',
+   'Abrí la publicación, comprobá qué puntos están confirmados y cuáles no aparecen detallados.',
+   'Si cumple lo importante, merece seguir en carrera; si no, afuera sin drama.'
+  ]},
+  {name:'Punto de vista',lines:[
+   'POV: empezaste buscando '+product+' y terminaste con veinte pestañas abiertas.',
+   'Una muestra diseños, otra promete de todo y ninguna debería decidir por vos.',
+   'Volvé a lo básico: para qué lo querés, cuánto pensás gastar y qué dato no puede faltar.',
+   'Compará esas respuestas con la descripción real de cada alternativa, no con suposiciones.',
+   'La mejor pestaña es la que te ayuda a elegir con información y cerrar las demás.'
+  ]},
+  {name:'Mito bajo la lupa',lines:[
+   'Mito de compra: más funciones siempre significan una mejor elección de '+product+'.',
+   'En realidad, una característica sirve solamente cuando responde a algo que vos necesitás.',
+   'Por eso conviene dejar de contar extras y empezar por pensar en el uso concreto.',
+   'Leé la ficha, verificá qué incluye y no des por hecho lo que la foto no muestra.',
+   'Elegí por compatibilidad con tu vida, no por una lista interminable de características.'
+  ]},
+  {name:'Conversación directa',lines:[
+   'Una pregunta rápida: ¿dónde usarías '+product+' y qué esperás que haga por vos?',
+   'Parece simple, pero esa respuesta evita comprar algo pensado para una necesidad distinta.',
+   'Imaginá el lugar, la frecuencia de uso y quién más podría necesitarlo.',
+   'Después contrastá esa idea con los datos publicados y preguntá si falta información importante.',
+   'En MercadoLinks acercamos opciones; la decisión buena empieza con tus propias condiciones.'
+  ]},
+  {name:'La búsqueda detrás del objeto',lines:[
+   'A veces no buscás '+product+': buscás recuperar tiempo, ordenar algo o resolver una tarea.',
+   'El objeto es apenas una parte de esa historia y no conoce tu rutina.',
+   'Por eso, antes de entusiasmarte, describí qué querés cambiar y qué sería suficiente.',
+   'Revisá la publicación para comprobar si los datos disponibles responden a esa necesidad.',
+   'Si la respuesta no está clara, todavía no es momento de dar por hecha la elección.'
+  ]},
+  {name:'Selección con criterio',lines:[
+   'Hoy ponemos '+product+' en el centro, pero no para elegir a ciegas.',
+   'Pensá en una situación real en la que lo usarías y en lo que te importa.',
+   'Con ese escenario, revisá primero los datos esenciales y después los detalles secundarios.',
+   'Compará únicamente información que esté publicada y confirmá precio y disponibilidad al entrar.',
+   'Así una selección deja de ser una vidriera y se convierte en una búsqueda útil.'
+  ]}
+ ];
+ if(campaign){
+  candidates.push({name:'Campaña con planificación',lines:[
+   'La fecha de '+campaignName+' se acerca y todavía podés ordenar la búsqueda de '+product+'.',
+   'En vez de correr detrás de cualquier anuncio, definí qué necesitás y cuánto querés destinar.',
+   'Guardá alternativas que cumplan esos criterios y anotá qué condiciones tenés que comprobar.',
+   'Cuando llegue el momento, revisá precio, disponibilidad y vigencia directamente en cada publicación.',
+   'Prepararte no garantiza una oferta: te ayuda a reconocer si una condición realmente te conviene.'
+  ]});
+ }
+ const normalize=x=>String(x||'').toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);
+ const similarity=(a,b)=>{
+  const aa=normalize(a),bb=normalize(b);
+  const grams=x=>new Set(x.slice(0,-1).map((v,i)=>v+' '+x[i+1]));
+  const A=grams(aa),B=grams(bb);if(!A.size||!B.size)return 0;
+  let common=0;for(const x of A)if(B.has(x))common++;
+  return common/(A.size+B.size-common);
+ };
+ const history=Array.isArray(context.previousScripts)?context.previousScripts:[];
+ const ordered=candidates.map((candidate,i)=>({candidate:candidates[(Math.abs(Number(seed)||0)+i)%candidates.length],index:i}));
+ ordered.sort((a,b)=>{
+  const score=x=>history.length?Math.max(...history.map(h=>similarity(x.candidate.lines.join(' '),h))):0;
+  return score(a)-score(b);
+ });
+ let chosen=ordered[0].candidate;
+ const lines=chosen.lines.map(line=>{const parts=String(line).trim().split(/\s+/);return parts.length>14?parts.slice(0,14).join(' ').replace(/[,:;]$/,'')+'.':line});
+ chosen={...chosen,lines};
+ const text=chosen.lines.join(' ');
+ const wordCount=countVoiceWords(text);
+ const opening=chosen.lines[0].split(/\s+/).slice(0,5).join(' ');
+ return {style:chosen.name,lines:chosen.lines,text,wordCount,angle:chosen.name,opening,similarity:history.length?Math.max(...history.map(h=>similarity(text,h))):0,fingerprint:normalize(text).join(' ')};
+}
+function splitVoiceNarrative(value){
+ const sentences=String(value||'').match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[];
+ const clean=sentences.map(x=>x.trim()).filter(Boolean);
+ const chunks=Array.from({length:5},()=>[]);
+ clean.forEach((sentence,i)=>chunks[Math.min(4,Math.floor(i*5/Math.max(1,clean.length)))].push(sentence));
+ return chunks.map(x=>x.join(' ').trim()).filter(Boolean);
+}
+function applyVoiceNarrative(post,value){
+ const text=String(value||'').trim(),parts=splitVoiceNarrative(text);
+ post.videoScript=text;
+ post.voiceScriptWords=countVoiceWords(text);
+ post.voiceScriptDurationEstimate=Math.round(post.voiceScriptWords/2.7);
+ post.voiceNarrativeVersion=1;
+ if(Array.isArray(post.videoScenes)&&post.videoScenes.length){
+  post.videoScenes=post.videoScenes.map((scene,i)=>({...scene,narration:parts[i]||scene.narration||'',subtitle:parts[i]||scene.subtitle||''}));
+ }
+ if(post.instagram?.script)post.instagram.script={duration:'Aprox. '+post.voiceScriptDurationEstimate+' segundos',text};
+ return post;
+}
+
 function buildInstagramPackage(post,overrides={}){
  const title=String(post.title||'este producto').trim(),hook=String(overrides.hook||post.hook||'').trim(),body=String(overrides.body||post.imageSubtitle||'').trim(),cta=String(overrides.cta||post.cta||'').trim(),script=String(post.videoScript||'').trim(),hashtags=String(overrides.hashtags||post.hashtags||selectHashtags(title)).trim();
  const storyOne=hook||('¿Estás buscando '+title+'? Antes de elegir, mirá qué opciones existen y qué necesitás realmente.');
  const storyTwo='Compará las características y revisá la información de cada publicación. ¿Qué valorás más al elegir '+title.toLowerCase()+'?';
  const pd='Este contenido puede incluir enlaces de afiliado. Si comprás desde ellos, MercadoLinks puede recibir una comisión, sin costo adicional para vos.';
- return {instagram:{centralStories:[{slot:'Mañana · Gancho visual',visual:'Plano protagonista de '+title+' con el personaje oficial presentándolo. Tomar como referencia la primera escena del video.',text:storyOne},{slot:'Tarde/noche · Interacción',visual:'Primer plano de un detalle visible de '+title+' o composición con alternativas. Mantener continuidad visual de MercadoLinks.',text:storyTwo}],description:{title:(hook?hook.replace(/[.!?]+$/,''):title)+' | '+title,body:body||('Explorá esta selección de '+title+'. Revisá características, compará alternativas y elegí según el uso que necesitás.'),cta:cta||'Entrá al enlace para consultar el precio y la disponibilidad actualizados.',disclaimer:pd,hashtags},script:{duration:'Aprox. 30 segundos',text:script},community:{pinned:'Antes de decidir, ¿qué hacés primero? Escribí COMPARAR si revisás varias opciones o ELEGIR si ya encontraste lo que buscabas. 👇',replies:{COMPARAR:'Buena decisión. Comparar características y revisar la información de cada publicación ayuda a elegir con más criterio. Encontrá las opciones en el enlace de la publicación.',ELEGIR:'¡Que encuentres la opción que mejor se adapte a lo que necesitás! Revisá la descripción y consultá el precio y la disponibilidad actualizados en el enlace.',default:'Gracias por comentar. En MercadoLinks compartimos opciones para explorar y comparar. ¿Qué característica es la más importante para vos?'},keywords:['COMPARAR','ELEGIR']}}};
+ return {instagram:{centralStories:[{slot:'Mañana · Gancho visual',visual:'Plano protagonista de '+title+' con el personaje oficial presentándolo. Tomar como referencia la primera escena del video.',text:storyOne},{slot:'Tarde/noche · Interacción',visual:'Primer plano de un detalle visible de '+title+' o composición con alternativas. Mantener continuidad visual de MercadoLinks.',text:storyTwo}],description:{title:(hook?hook.replace(/[.!?]+$/,''):title)+' | '+title,body:body||('Explorá esta selección de '+title+'. Revisá características, compará alternativas y elegí según el uso que necesitás.'),cta:cta||'Entrá al enlace para consultar el precio y la disponibilidad actualizados.',disclaimer:pd,hashtags},script:{duration:'Aprox. '+Math.round(countVoiceWords(script)/2.7)+' segundos',text:script},community:{pinned:'Antes de decidir, ¿qué hacés primero? Escribí COMPARAR si revisás varias opciones o ELEGIR si ya encontraste lo que buscabas. 👇',replies:{COMPARAR:'Buena decisión. Comparar características y revisar la información de cada publicación ayuda a elegir con más criterio. Encontrá las opciones en el enlace de la publicación.',ELEGIR:'¡Que encuentres la opción que mejor se adapte a lo que necesitás! Revisá la descripción y consultá el precio y la disponibilidad actualizados en el enlace.',default:'Gracias por comentar. En MercadoLinks compartimos opciones para explorar y comparar. ¿Qué característica es la más importante para vos?'},keywords:['COMPARAR','ELEGIR']}}};
 }
 function make(){
  const out=[];
@@ -399,9 +539,11 @@ function make(){
   const hashtags=platform?selectHashtags(title,list.name):'';
   const postText='['+(isCampaign?campaignName+' · '+phase:'Contenido diario · '+theme)+']\n'+hook+'\n'+body+'\n'+cta+(platform?'\n'+hashtags:'\n'+(url||'[Agregar enlace afiliado verificado]'));
   const creative=creativeFormats[(day*3+slot*5+listIndex*7+(isCampaign?4:0))%creativeFormats.length];
-  const spoken=creative.voice.map(line=>line.replaceAll('{title}',title));
-  if(isCampaign)spoken[0]=narrative.hook+' '+spoken[0];
-  const script=spoken.join(' ');
+  const voiceSeed=(day*11+slot*7+listIndex*13+(isCampaign?5:0));
+  const previousScripts=[...db.posts.filter(p=>p.track===kind&&p.videoScript).map(p=>p.videoScript),...out.filter(p=>p.track===kind).map(p=>p.videoScript||'')].filter(Boolean);
+  const voiceNarrative=buildVoiceNarrative(title,voiceSeed,{isCampaign,campaignName,category:list.name,previousScripts});
+  const spoken=voiceNarrative.lines;
+  const script=voiceNarrative.text;
   const scenes=spoken.map((narration,i)=>{
    const action=creative.actions[i].replaceAll('{title}',title);
    const camera=['Plano general con travelling suave.','Plano medio dinámico con cambio de eje.','Plano detalle con foco selectivo.','Plano amplio con transición visual.','Plano medio final con acercamiento cinematográfico.'][i];
@@ -410,7 +552,7 @@ function make(){
   const totalWords=words(script);
   const imagePrompt=brand+' CONCEPTO: '+creative.name+'. '+creative.description+' '+campaignDirection+'TEMA / PRODUCTO: '+title+'. La imagen debe parecer un momento capturado de una historia, no una ficha de catálogo. '+creative.actions[0].replaceAll('{title}',title)+' Mantener identidad del personaje oficial y producto integrado naturalmente. Vertical 9:16, estilo cómic publicitario. Sin texto, letras, números, precios, logotipos inventados ni marcas de agua; sin banners ni espacios reservados.';
   const videoPrompt='Dirección creativa MercadoLinks: '+creative.name+'. Video vertical 9:16 de 30 segundos sobre '+title+'. '+creative.description+' '+campaignDirection+'Mantener exactamente el mismo personaje oficial y coherencia del producto en cinco escenas. '+creative.actions.map((action,i)=>(i+1)+') '+(i*6)+'-'+((i+1)*6)+' s: '+action.replaceAll('{title}',title)).join(' | ')+' La narración debe respetarse literalmente en cada escena. Variar encuadres y ritmo según la acción. No inventar prestaciones, precios, descuentos, stock ni características.';
-  const post={title,category:list.name,channel,date:ds+'T'+time,status:'Borrador',track:kind,campaign:isCampaign?campaignName:'Contenido diario',phase,phaseGuidance:guidance,eventDate:isCampaign?eventDate.value:'',daysToEvent:isCampaign?eventDelta:null,narrativeStyle:theme,narrativeSeed:listIndex+'-'+day+'-'+slot+'-'+kind,url,hook,cta,hashtags,plates:platform?['Placa 1 · '+hook,'Placa 2 · '+body,'Placa 3 · '+cta]:['Imagen única · '+hook+' '+cta],text:postText,imageTitle:hook,imageSubtitle:body,imageCta:platform?'Tocá el sticker':'Mirá la selección',imagePrompt,videoPrompt,videoScript:script,videoScenes:scenes};if(platform)Object.assign(post,buildInstagramPackage(post));return post;
+  const post={title,category:list.name,channel,date:ds+'T'+time,status:'Borrador',track:kind,voiceNarrativeAngle:voiceNarrative.angle,voiceNarrativeFingerprint:voiceNarrative.fingerprint,voiceNarrativeSimilarity:voiceNarrative.similarity,campaign:isCampaign?campaignName:'Contenido diario',phase,phaseGuidance:guidance,eventDate:isCampaign?eventDate.value:'',daysToEvent:isCampaign?eventDelta:null,narrativeStyle:theme,narrativeSeed:listIndex+'-'+day+'-'+slot+'-'+kind,url,hook,cta,hashtags,plates:platform?['Placa 1 · '+hook,'Placa 2 · '+body,'Placa 3 · '+cta]:['Imagen única · '+hook+' '+cta],text:postText,imageTitle:hook,imageSubtitle:body,imageCta:platform?'Tocá el sticker':'Mirá la selección',imagePrompt,videoPrompt,videoScript:'',videoScenes:scenes};applyVoiceNarrative(post,script);if(platform)Object.assign(post,buildInstagramPackage(post));return post;
  }
  const totalIdeas=Math.max(14,lists.length),extraIdeas=totalIdeas-14;
  if((track.value==='campaign'||track.value==='both')&&!eventDate.value)throw Error('Elegí la fecha del evento para preparar la campaña especial.');
@@ -476,15 +618,15 @@ const aiButton=btn(f,'Generar con IA seleccionada',()=>{
   let saved=0,inputTokens=0,outputTokens=0,totalTokens=0;window.__mlWeeklyFallbacks=0;
   try{
    for(let i=0;i<rows.length;i++){
-    const x=rows[i],prompt='MercadoLinks Argentina. Redactá una pieza original, útil y natural en español argentino. No inventes precios, descuentos, stock, ventas, comisiones, características ni enlaces. No repitas fórmulas entre piezas. Adaptá el enfoque a producto, canal y etapa. Instagram Stories: exactamente 3 textos breves para placas. WhatsApp: una sola placa y mensaje directo. No generes hashtags: se asignan desde una biblioteca local curada. Incluí aviso de enlace afiliado en el copy. Devolvé solo JSON: {"hook":"","copy":"","cta":"","visual":"","plates":[""]}. visual: una única dirección visual concreta de máximo 18 palabras, sin texto en la imagen. hook: apertura concreta. copy: 2 o 3 frases útiles, sin repetir el hook. cta: invitación natural. Contexto: '+JSON.stringify({producto:x.title,canal:x.channel==='Instagram Stories'?'Instagram Stories':'WhatsApp',fecha:x.date.slice(0,10),etapa:x.phase,campaña:x.campaign,objetivo:x.phaseGuidance,estilo:cfg.contentStyle,tono:cfg.voiceStyle,angulo:x.imageTitle});
+    const x=rows[i],prompt='MercadoLinks Argentina. Redactá una pieza original, útil y natural en español argentino. No inventes precios, descuentos, stock, ventas, comisiones, características ni enlaces. No repitas fórmulas entre piezas. Adaptá el enfoque a producto, canal y etapa. Instagram Stories: exactamente 3 textos breves para placas. WhatsApp: una sola placa y mensaje directo. No generes hashtags: se asignan desde una biblioteca local curada. Incluí aviso de enlace afiliado en el copy. Devolvé solo JSON: {"hook":"","copy":"","cta":"","visual":"","plates":[""],"voiceScript":""}. visual: una única dirección visual concreta de máximo 18 palabras, sin texto en la imagen. hook: apertura concreta. copy: 2 o 3 frases útiles, sin repetir el hook. cta: invitación natural. voiceScript: guion hablado ORIGINAL de 55 a 75 palabras, diseñado para durar entre 20 y 27 segundos a ritmo natural. Debe tener cinco frases o segmentos con desarrollo real, no rellenar repitiendo ideas. Usá un enfoque narrativo distinto del copy comercial; adaptalo al producto y al tono. Evitá frases genéricas repetidas, aperturas tipo "hoy te traemos" y cierres idénticos. Contexto: '+JSON.stringify({producto:x.title,canal:x.channel==='Instagram Stories'?'Instagram Stories':'WhatsApp',fecha:x.date.slice(0,10),etapa:x.phase,campaña:x.campaign,objetivo:x.phaseGuidance,estilo:cfg.contentStyle,tono:cfg.voiceStyle,angulo:x.imageTitle});
     const expectedPlates=x.channel==='Instagram Stories'?3:1;
-    const ideaSchema={type:'object',properties:{hook:{type:'string'},copy:{type:'string'},cta:{type:'string'},visual:{type:'string'},plates:{type:'array',items:{type:'string'},minItems:expectedPlates,maxItems:expectedPlates}},required:['hook','copy','cta','visual','plates'],additionalProperties:false};
-    const validateIdea=value=>{const missing=['hook','copy','cta','visual'].filter(k=>typeof value?.[k]!=='string'||!value[k].trim());if(!Array.isArray(value?.plates)||value.plates.length!==expectedPlates||value.plates.some(v=>typeof v!=='string'||!v.trim()))missing.push('plates ('+expectedPlates+' textos)');return missing};
+    const ideaSchema={type:'object',properties:{hook:{type:'string'},copy:{type:'string'},cta:{type:'string'},visual:{type:'string'},voiceScript:{type:'string'},plates:{type:'array',items:{type:'string'},minItems:expectedPlates,maxItems:expectedPlates}},required:['hook','copy','cta','visual','voiceScript','plates'],additionalProperties:false};
+    const validateIdea=value=>{const missing=['hook','copy','cta','visual','voiceScript'].filter(k=>typeof value?.[k]!=='string'||!value[k].trim());const voiceWords=countVoiceWords(value?.voiceScript);if(voiceWords<VOICE_MIN_WORDS||voiceWords>VOICE_MAX_WORDS)missing.push('voiceScript ('+VOICE_MIN_WORDS+' a '+VOICE_MAX_WORDS+' palabras; recibidas '+voiceWords+')');const priorScripts=db.posts.filter(p=>p.videoScript&&p.id!==x.id).map(p=>p.videoScript);const similarity=priorScripts.length?Math.max(...priorScripts.map(previous=>voiceTextSimilarity(value?.voiceScript,previous))):0;if(similarity>0.36)missing.push('voiceScript demasiado parecido a un relato ya generado (similitud '+Math.round(similarity*100)+'%)');if(!Array.isArray(value?.plates)||value.plates.length!==expectedPlates||value.plates.some(v=>typeof v!=='string'||!v.trim()))missing.push('plates ('+expectedPlates+' textos)');return missing};
     let idea;
     try{idea=await gemini(prompt,{maxOutputTokens:900,temperature:.25,format:ideaSchema})}catch(error){if(aiProvider==='ollama'&&/no devolvió JSON válido/i.test(error.message))idea={};else throw error}
     let missing=validateIdea(idea);
     if(missing.length){
-     const repair='Corregí el objeto JSON incompleto. Devolvé ÚNICAMENTE un objeto JSON válido, sin Markdown ni explicaciones, con estas claves obligatorias: hook (string), copy (string), cta (string), visual (string de máximo 18 palabras), plates (array de exactamente '+expectedPlates+' strings breves). No omitas ninguna clave. No uses null ni arrays vacíos. Conservá lo que ya esté bien y completá lo faltante. Producto: '+x.title+'. Canal: '+x.channel+'. Respuesta incompleta: '+JSON.stringify(idea||{})+'. Claves faltantes o inválidas: '+missing.join(', ')+'.';
+     const repair='Corregí el objeto JSON incompleto. Devolvé ÚNICAMENTE un objeto JSON válido, sin Markdown ni explicaciones, con estas claves obligatorias: hook (string), copy (string), cta (string), visual (string de máximo 18 palabras), voiceScript (guion original de 55 a 75 palabras, duración hablada estimada 20 a 27 segundos, cinco frases desarrolladas, estructura narrativa distinta de las piezas anteriores, centrado en el producto y sin frases genéricas ni repetición de ideas), plates (array de exactamente '+expectedPlates+' strings breves). No omitas ninguna clave. No uses null ni arrays vacíos. Conservá lo que ya esté bien y completá lo faltante. Producto: '+x.title+'. Canal: '+x.channel+'. Respuesta incompleta: '+JSON.stringify(idea||{})+'. Claves faltantes o inválidas: '+missing.join(', ')+'.';
      try{idea=await gemini(repair,{maxOutputTokens:900,temperature:.1,format:ideaSchema})}catch(error){idea={}}
      missing=validateIdea(idea);
     }
@@ -494,12 +636,12 @@ const aiButton=btn(f,'Generar con IA seleccionada',()=>{
      const fallbackCta=String(x.cta||x.imageCta||'Consultá las opciones en el enlace.').trim();
      const fallbackPlates=(Array.isArray(x.plates)?x.plates:[]).filter(v=>typeof v==='string'&&v.trim()).slice(0,expectedPlates);
      while(fallbackPlates.length<expectedPlates)fallbackPlates.push([fallbackHook,fallbackCopy,fallbackCta][fallbackPlates.length]||fallbackCta);
-     idea={hook:fallbackHook,copy:fallbackCopy,cta:fallbackCta,visual:'Producto en un contexto cotidiano, iluminación natural y composición limpia.',plates:fallbackPlates};
+     idea={hook:fallbackHook,copy:fallbackCopy,cta:fallbackCta,visual:'Producto en un contexto cotidiano, iluminación natural y composición limpia.',voiceScript:buildVoiceNarrative(x.title,Number(String(x.narrativeSeed||'0').split('-').slice(0,3).join(''))||i,{isCampaign:x.track==='campaign',campaignName:x.campaign,category:x.category,previousScripts:db.posts.map(p=>p.videoScript||'').filter(Boolean)}).text,plates:fallbackPlates};
      if(typeof window.__mlWeeklyFallbacks!=='number')window.__mlWeeklyFallbacks=0;
      window.__mlWeeklyFallbacks++;
     }
 
-    const result={...x,hook:idea.hook.trim(),cta:idea.cta.trim(),hashtags:x.hashtags,plates:idea.plates,imageTitle:idea.hook.trim(),imageSubtitle:idea.copy.trim(),imageCta:idea.cta.trim(),imagePrompt:x.imagePrompt+' Dirección visual IA: '+idea.visual.trim().slice(0,180)+'. La ilustración debe ocupar todo el encuadre, sin texto ni áreas reservadas.',text:'['+x.campaign+' · '+x.phase+']\n'+idea.hook.trim()+'\n'+idea.copy.trim()+'\n'+idea.cta.trim()+'\n'+(x.channel==='WhatsApp'?(x.url||'[Agregar enlace afiliado verificado]'):'')+'\nEnlace de afiliado.\n'+(x.channel==='Instagram Stories'?x.hashtags:'')};if(x.channel==='Instagram Stories')Object.assign(result,buildInstagramPackage(result,{hook:idea.hook.trim(),body:idea.copy.trim(),cta:idea.cta.trim(),hashtags:x.hashtags}));
+    const result={...x,hook:idea.hook.trim(),cta:idea.cta.trim(),hashtags:x.hashtags,plates:idea.plates,imageTitle:idea.hook.trim(),imageSubtitle:idea.copy.trim(),imageCta:idea.cta.trim(),imagePrompt:x.imagePrompt+' Dirección visual IA: '+idea.visual.trim().slice(0,180)+'. La ilustración debe ocupar todo el encuadre, sin texto ni áreas reservadas.',text:'['+x.campaign+' · '+x.phase+']\n'+idea.hook.trim()+'\n'+idea.copy.trim()+'\n'+idea.cta.trim()+'\n'+(x.channel==='WhatsApp'?(x.url||'[Agregar enlace afiliado verificado]'):'')+'\nEnlace de afiliado.\n'+(x.channel==='Instagram Stories'?x.hashtags:'')};applyVoiceNarrative(result,idea.voiceScript);if(x.channel==='Instagram Stories')Object.assign(result,buildInstagramPackage(result,{hook:idea.hook.trim(),body:idea.copy.trim(),cta:idea.cta.trim(),hashtags:x.hashtags}));
     if(!store([result]))throw Error('No se pudo guardar el borrador de '+x.title);
     saved++;
     const usage=aiProvider==='ollama'?(window.__mlOllamaUsage||{}):(window.__mlGeminiUsage||{});
