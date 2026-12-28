@@ -340,71 +340,115 @@ function selectHashtags(title='',category=''){
 const VOICE_MIN_WORDS=55,VOICE_TARGET_WORDS=65,VOICE_MAX_WORDS=75;
 function countVoiceWords(value){return String(value||'').trim().split(/\s+/).filter(Boolean).length}
 function buildVoiceNarrative(title,seed,context={}){
- const t=String(title||'esta selección').trim(),campaign=!!context.isCampaign;
- const formats=[
-  {name:'Situación cotidiana',lines:[
-   'Hay momentos en los que una necesidad cotidiana te hace mirar opciones que antes pasaban desapercibidas.',
-   'Con '+t+', la idea no es elegir lo primero que aparece, sino entender qué alternativas tenés delante.',
-   'Pensá en tu rutina, en el espacio disponible y en aquello que realmente querés resolver.',
-   'Después compará características concretas, revisá las descripciones y prestá atención a las condiciones de cada publicación.',
-   'En MercadoLinks acercamos selecciones para que explores con criterio y encuentres la opción que tenga sentido para vos.'
+ const product=String(title||'esta selección').trim(),category=String(context.category||'').trim();
+ const campaign=!!context.isCampaign,campaignName=String(context.campaignName||'la campaña');
+ const subject=product.toLocaleLowerCase('es');
+ const categoryKey=(category+' '+product).normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
+ const scenes={
+  mascotas:'la rutina con tu compañero de cuatro patas',
+  hogar:'ese rincón de la casa que pide una solución práctica',
+  electrodomesticos:'una tarea doméstica que aparece justo cuando menos tiempo tenés',
+  tecnologia:'ese momento en que necesitás que tus dispositivos acompañen lo que estás haciendo',
+  gaming:'una partida con amigos en la que cada detalle del equipo cuenta',
+  fitness:'el momento de entrenar y sostener el ritmo que te propusiste',
+  cocina:'la preparación de una comida en un día bastante ocupado',
+  moda:'armar un conjunto que se sienta propio y funcione en tu día',
+  default:'una situación concreta de tu día en la que esta categoría puede tener sentido'
+ };
+ const scene=/mascot|perro|gato|canino|felino/.test(categoryKey)?scenes.mascotas:
+  /electro|aspiradora|heladera|lavarropa|ventilador/.test(categoryKey)?scenes.electrodomesticos:
+  /hogar|deco|mueble|lampara|organizador/.test(categoryKey)?scenes.hogar:
+  /tecnolog|celular|notebook|auricular|tablet|comput/.test(categoryKey)?scenes.tecnologia:
+  /gaming|videojuego|consola/.test(categoryKey)?scenes.gaming:
+  /fitness|gym|entren|deport|yoga/.test(categoryKey)?scenes.fitness:
+  /cocina|sarten|olla|freidora|cafetera|licuadora/.test(categoryKey)?scenes.cocina:
+  /moda|ropa|zapatilla|calzado|cartera/.test(categoryKey)?scenes.moda:scenes.default;
+ const candidates=[
+  {name:'Escena cotidiana',lines:[
+   'Son las seis de la tarde y aparece otra vez '+scene+'.',
+   'En esa situación, '+product+' entra en la conversación como una opción para investigar.',
+   'No hace falta imaginar resultados: primero pensá qué tarea querés resolver y cómo la encarás hoy.',
+   'Después mirá qué información concreta ofrece esta publicación y anotá lo que todavía necesitás confirmar.',
+   'Si coincide con tus prioridades, guardala; si no, seguí buscando sin comprar por impulso.'
   ]},
-  {name:'Guía práctica',lines:[
-   'Antes de decidir sobre '+t+', conviene ordenar un poco la búsqueda y saber qué estás necesitando.',
-   'Primero definí el uso principal, porque eso ayuda a distinguir lo imprescindible de lo que sería solamente un extra.',
-   'Después revisá las características publicadas y compará más de una alternativa, sin quedarte únicamente con la foto.',
-   'También comprobá las condiciones, el precio y la disponibilidad directamente en cada publicación, porque esos datos pueden cambiar.',
-   'Guardá las opciones que mejor encajen con tus prioridades y consultá los detalles desde el enlace.'
+  {name:'Problema y decisión',lines:[
+   'Hay una pregunta bastante más útil que “¿cuál está de moda?” cuando buscás '+product+'.',
+   'La pregunta es qué problema concreto querés resolver y qué presupuesto tenés disponible.',
+   'Con eso claro, podés descartar opciones que no encajan antes de perder tiempo comparando.',
+   'Revisá las características informadas, las condiciones de compra y los datos que todavía falte verificar.',
+   'La publicación tiene la información específica; usala para decidir, no para adivinar.'
   ]},
-  {name:'Descubrimiento',lines:[
-   'Puede que entre tantas opciones de '+t+' haya alguna alternativa que todavía no habías considerado.',
-   'A veces, cambiar el enfoque de la búsqueda permite encontrar características que no estaban en nuestros primeros criterios.',
-   'Mirá cada propuesta con atención y pensá cómo se adaptaría a tu uso, tu espacio y tu presupuesto.',
-   'No hace falta decidir de inmediato: comparar información concreta suele ser más útil que dejarse llevar por la primera impresión.',
-   'Explorá la selección de MercadoLinks y verificá los datos actualizados en la publicación que te interese.'
+  {name:'Desafío de elección',lines:[
+   'Te propongo un desafío: elegí tres cosas que sí o sí necesitás de '+product+'.',
+   'Ahora separá esas prioridades de los detalles que solamente llaman la atención en una foto.',
+   'Esa lista cambia la búsqueda porque te da un criterio propio para evaluar alternativas.',
+   'Abrí la publicación, comprobá qué puntos están confirmados y cuáles no aparecen detallados.',
+   'Si cumple lo importante, merece seguir en carrera; si no, afuera sin drama.'
   ]},
-  {name:'Comparación inteligente',lines:[
-   'Dos opciones de '+t+' pueden parecer similares a simple vista, pero responder a necesidades bastante diferentes.',
-   'Por eso vale la pena mirar más allá del diseño y revisar qué características están realmente informadas.',
-   'Pensá cuáles de esos detalles importan para vos y cuáles no cambiarían tu experiencia cotidiana.',
-   'Compará las condiciones de cada publicación y confirmá siempre el precio y la disponibilidad antes de avanzar.',
-   'La mejor elección no es necesariamente la que tiene más funciones, sino la que encaja con lo que buscás.'
+  {name:'Punto de vista',lines:[
+   'POV: empezaste buscando '+product+' y terminaste con veinte pestañas abiertas.',
+   'Una muestra diseños, otra promete de todo y ninguna debería decidir por vos.',
+   'Volvé a lo básico: para qué lo querés, cuánto pensás gastar y qué dato no puede faltar.',
+   'Compará esas respuestas con la descripción real de cada alternativa, no con suposiciones.',
+   'La mejor pestaña es la que te ayuda a elegir con información y cerrar las demás.'
   ]},
-  {name:'Recomendación cercana',lines:[
-   'Hoy ponemos '+t+' sobre la mesa para que tengas nuevas alternativas a la hora de explorar.',
-   'No existe una única respuesta para todos, porque cada persona tiene prioridades, hábitos y necesidades diferentes.',
-   'Lo interesante es revisar las opciones con calma y detectar cuáles ofrecen aquello que realmente estás buscando.',
-   'Leé los detalles, compará las características disponibles y comprobá las condiciones vigentes en cada publicación.',
-   'Desde MercadoLinks te acercamos ideas para empezar esa búsqueda; la decisión final siempre queda en tus manos.'
+  {name:'Mito bajo la lupa',lines:[
+   'Mito de compra: más funciones siempre significan una mejor elección de '+product+'.',
+   'En realidad, una característica sirve solamente cuando responde a algo que vos necesitás.',
+   'Por eso conviene dejar de contar extras y empezar por pensar en el uso concreto.',
+   'Leé la ficha, verificá qué incluye y no des por hecho lo que la foto no muestra.',
+   'Elegí por compatibilidad con tu vida, no por una lista interminable de características.'
   ]},
-  {name:'Pregunta y reflexión',lines:[
-   'Si hoy tuvieras que elegir algo de '+t+', ¿qué característica mirarías antes que cualquier otra?',
-   'Tal vez importe el tamaño, el diseño, la practicidad o simplemente que responda a una necesidad concreta.',
-   'La respuesta cambia según el uso que tengas en mente, así que conviene definir tus prioridades primero.',
-   'Con esa referencia, comparar alternativas se vuelve más sencillo y podés revisar cada publicación con otra perspectiva.',
-   'Mirá la selección, consultá la información actualizada y quedate con la opción que tenga sentido para vos.'
+  {name:'Conversación directa',lines:[
+   'Una pregunta rápida: ¿dónde usarías '+product+' y qué esperás que haga por vos?',
+   'Parece simple, pero esa respuesta evita comprar algo pensado para una necesidad distinta.',
+   'Imaginá el lugar, la frecuencia de uso y quién más podría necesitarlo.',
+   'Después contrastá esa idea con los datos publicados y preguntá si falta información importante.',
+   'En MercadoLinks acercamos opciones; la decisión buena empieza con tus propias condiciones.'
   ]},
-  {name:'Historia breve',lines:[
-   'Imaginá que estás buscando '+t+' y encontrás varias opciones que, de entrada, parecen resolver lo mismo.',
-   'Te detenés un momento, revisás los detalles y descubrís que hay diferencias importantes para tu forma de usarlo.',
-   'Entonces dejás de mirar solamente la apariencia y empezás a comparar lo que realmente necesitás.',
-   'Esa pequeña pausa puede ayudarte a evitar una elección apurada y a entender mejor cada alternativa.',
-   'En MercadoLinks reunimos propuestas para explorar; entrá al enlace y comprobá toda la información vigente.'
+  {name:'La búsqueda detrás del objeto',lines:[
+   'A veces no buscás '+product+': buscás recuperar tiempo, ordenar algo o resolver una tarea.',
+   'El objeto es apenas una parte de esa historia y no conoce tu rutina.',
+   'Por eso, antes de entusiasmarte, describí qué querés cambiar y qué sería suficiente.',
+   'Revisá la publicación para comprobar si los datos disponibles responden a esa necesidad.',
+   'Si la respuesta no está clara, todavía no es momento de dar por hecha la elección.'
   ]},
-  {name:'Campaña sin urgencia falsa',lines:[
-   (context.campaignName?String(context.campaignName)+'. ':'')+'Si estás mirando '+t+', este es un buen momento para organizar tus opciones con anticipación.',
-   'Empezá por definir qué necesitás y qué características serían importantes para vos, sin dejarte llevar por el apuro.',
-   'Revisá distintas publicaciones, compará sus condiciones y anotá cuáles vale la pena volver a consultar.',
-   'Los precios, descuentos y disponibilidades pueden cambiar, así que verificá siempre la información actual directamente en cada enlace.',
-   'Preparar la búsqueda te permite llegar con mejores criterios y decidir con tranquilidad cuando tengas todos los datos.'
+  {name:'Selección con criterio',lines:[
+   'Hoy ponemos '+product+' en el centro, pero no para elegir a ciegas.',
+   'Pensá en una situación real en la que lo usarías y en lo que te importa.',
+   'Con ese escenario, revisá primero los datos esenciales y después los detalles secundarios.',
+   'Compará únicamente información que esté publicada y confirmá precio y disponibilidad al entrar.',
+   'Así una selección deja de ser una vidriera y se convierte en una búsqueda útil.'
   ]}
  ];
- const format=formats[Math.abs(Number(seed)||0)%formats.length];
- let lines=format.lines.slice();
- if(campaign&&format.name!=='Campaña sin urgencia falsa')lines[0]='En el marco de '+(context.campaignName||'esta campaña')+', hoy ponemos el foco en '+t+' y en las opciones que vale la pena revisar.';
- // Cinco segmentos de hasta catorce palabras mantienen la locución en el rango de 20–27 segundos.
- lines=lines.map(line=>{const parts=String(line).trim().split(/\s+/);return parts.length>14?parts.slice(0,14).join(' ').replace(/[,:;]$/,'')+'.':line});
- return {style:format.name,lines,text:lines.join(' '),wordCount:countVoiceWords(lines.join(' '))};
+ if(campaign){
+  candidates.push({name:'Campaña con planificación',lines:[
+   'La fecha de '+campaignName+' se acerca y todavía podés ordenar la búsqueda de '+product+'.',
+   'En vez de correr detrás de cualquier anuncio, definí qué necesitás y cuánto querés destinar.',
+   'Guardá alternativas que cumplan esos criterios y anotá qué condiciones tenés que comprobar.',
+   'Cuando llegue el momento, revisá precio, disponibilidad y vigencia directamente en cada publicación.',
+   'Prepararte no garantiza una oferta: te ayuda a reconocer si una condición realmente te conviene.'
+  ]});
+ }
+ const normalize=x=>String(x||'').toLocaleLowerCase('es').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').split(/\\s+/).filter(Boolean);
+ const similarity=(a,b)=>{
+  const aa=normalize(a),bb=normalize(b);
+  const grams=x=>new Set(x.slice(0,-1).map((v,i)=>v+' '+x[i+1]));
+  const A=grams(aa),B=grams(bb);if(!A.size||!B.size)return 0;
+  let common=0;for(const x of A)if(B.has(x))common++;
+  return common/(A.size+B.size-common);
+ };
+ const history=Array.isArray(context.previousScripts)?context.previousScripts:[];
+ const ordered=candidates.map((candidate,i)=>({candidate,index:(Math.abs(Number(seed)||0)+i)%candidates.length}));
+ ordered.sort((a,b)=>{
+  const score=x=>history.length?Math.max(...history.map(h=>similarity(x.candidate.lines.join(' '),h))):0;
+  return score(a)-score(b);
+ });
+ let chosen=ordered[0].candidate;
+ const text=chosen.lines.join(' ');
+ const wordCount=countVoiceWords(text);
+ const opening=chosen.lines[0].split(/\\s+/).slice(0,5).join(' ');
+ return {style:chosen.name,lines:chosen.lines,text,wordCount,angle:chosen.name,opening,similarity:history.length?Math.max(...history.map(h=>similarity(text,h))):0,fingerprint:normalize(text).join(' ')};
 }
 function splitVoiceNarrative(value){
  const sentences=String(value||'').match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[];
@@ -490,7 +534,7 @@ function make(){
   const postText='['+(isCampaign?campaignName+' · '+phase:'Contenido diario · '+theme)+']\n'+hook+'\n'+body+'\n'+cta+(platform?'\n'+hashtags:'\n'+(url||'[Agregar enlace afiliado verificado]'));
   const creative=creativeFormats[(day*3+slot*5+listIndex*7+(isCampaign?4:0))%creativeFormats.length];
   const voiceSeed=(day*11+slot*7+listIndex*13+(isCampaign?5:0));
-  const voiceNarrative=buildVoiceNarrative(title,voiceSeed,{isCampaign,campaignName});
+  const previousScripts=out.filter(p=>p.track===kind&&p.channel===channel).map(p=>p.videoScript||'').filter(Boolean);\n  const voiceNarrative=buildVoiceNarrative(title,voiceSeed,{isCampaign,campaignName,category:list.name,previousScripts});
   const spoken=voiceNarrative.lines;
   const script=voiceNarrative.text;
   const scenes=spoken.map((narration,i)=>{
@@ -501,7 +545,7 @@ function make(){
   const totalWords=words(script);
   const imagePrompt=brand+' CONCEPTO: '+creative.name+'. '+creative.description+' '+campaignDirection+'TEMA / PRODUCTO: '+title+'. La imagen debe parecer un momento capturado de una historia, no una ficha de catálogo. '+creative.actions[0].replaceAll('{title}',title)+' Mantener identidad del personaje oficial y producto integrado naturalmente. Vertical 9:16, estilo cómic publicitario. Sin texto, letras, números, precios, logotipos inventados ni marcas de agua; sin banners ni espacios reservados.';
   const videoPrompt='Dirección creativa MercadoLinks: '+creative.name+'. Video vertical 9:16 de 30 segundos sobre '+title+'. '+creative.description+' '+campaignDirection+'Mantener exactamente el mismo personaje oficial y coherencia del producto en cinco escenas. '+creative.actions.map((action,i)=>(i+1)+') '+(i*6)+'-'+((i+1)*6)+' s: '+action.replaceAll('{title}',title)).join(' | ')+' La narración debe respetarse literalmente en cada escena. Variar encuadres y ritmo según la acción. No inventar prestaciones, precios, descuentos, stock ni características.';
-  const post={title,category:list.name,channel,date:ds+'T'+time,status:'Borrador',track:kind,campaign:isCampaign?campaignName:'Contenido diario',phase,phaseGuidance:guidance,eventDate:isCampaign?eventDate.value:'',daysToEvent:isCampaign?eventDelta:null,narrativeStyle:theme,narrativeSeed:listIndex+'-'+day+'-'+slot+'-'+kind,url,hook,cta,hashtags,plates:platform?['Placa 1 · '+hook,'Placa 2 · '+body,'Placa 3 · '+cta]:['Imagen única · '+hook+' '+cta],text:postText,imageTitle:hook,imageSubtitle:body,imageCta:platform?'Tocá el sticker':'Mirá la selección',imagePrompt,videoPrompt,videoScript:'',videoScenes:scenes};applyVoiceNarrative(post,script);if(platform)Object.assign(post,buildInstagramPackage(post));return post;
+  const post={title,category:list.name,channel,date:ds+'T'+time,status:'Borrador',track:kind,voiceNarrativeAngle:voiceNarrative.angle,voiceNarrativeFingerprint:voiceNarrative.fingerprint,voiceNarrativeSimilarity:voiceNarrative.similarity,campaign:isCampaign?campaignName:'Contenido diario',phase,phaseGuidance:guidance,eventDate:isCampaign?eventDate.value:'',daysToEvent:isCampaign?eventDelta:null,narrativeStyle:theme,narrativeSeed:listIndex+'-'+day+'-'+slot+'-'+kind,url,hook,cta,hashtags,plates:platform?['Placa 1 · '+hook,'Placa 2 · '+body,'Placa 3 · '+cta]:['Imagen única · '+hook+' '+cta],text:postText,imageTitle:hook,imageSubtitle:body,imageCta:platform?'Tocá el sticker':'Mirá la selección',imagePrompt,videoPrompt,videoScript:'',videoScenes:scenes};applyVoiceNarrative(post,script);if(platform)Object.assign(post,buildInstagramPackage(post));return post;
  }
  const totalIdeas=Math.max(14,lists.length),extraIdeas=totalIdeas-14;
  if((track.value==='campaign'||track.value==='both')&&!eventDate.value)throw Error('Elegí la fecha del evento para preparar la campaña especial.');
