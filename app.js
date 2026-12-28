@@ -337,7 +337,7 @@ function selectHashtags(title='',category=''){
 }
 
 
-const VOICE_MIN_WORDS=55,VOICE_TARGET_WORDS=65,VOICE_MAX_WORDS=82;
+const VOICE_MIN_WORDS=55,VOICE_TARGET_WORDS=65,VOICE_MAX_WORDS=75;
 function countVoiceWords(value){return String(value||'').trim().split(/\s+/).filter(Boolean).length}
 function buildVoiceNarrative(title,seed,context={}){
  const t=String(title||'esta selección').trim(),campaign=!!context.isCampaign;
@@ -402,6 +402,8 @@ function buildVoiceNarrative(title,seed,context={}){
  const format=formats[Math.abs(Number(seed)||0)%formats.length];
  let lines=format.lines.slice();
  if(campaign&&format.name!=='Campaña sin urgencia falsa')lines[0]='En el marco de '+(context.campaignName||'esta campaña')+', hoy ponemos el foco en '+t+' y en las opciones que vale la pena revisar.';
+ // Cinco segmentos de hasta catorce palabras mantienen la locución en el rango de 20–27 segundos.
+ lines=lines.map(line=>{const parts=String(line).trim().split(/\s+/);return parts.length>14?parts.slice(0,14).join(' ').replace(/[,:;]$/,'')+'.':line});
  return {style:format.name,lines,text:lines.join(' '),wordCount:countVoiceWords(lines.join(' '))};
 }
 function splitVoiceNarrative(value){
