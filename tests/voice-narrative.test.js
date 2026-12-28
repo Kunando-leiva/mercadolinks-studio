@@ -8,8 +8,8 @@ const source = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
 const start = source.indexOf('function buildVoiceNarrative(');
 const end = source.indexOf('function splitVoiceNarrative(', start);
 assert.ok(start >= 0 && end > start, 'El motor narrativo debe estar presente en app.js');
-const countWords = value => String(value || '').trim().split(/\\s+/).filter(Boolean).length;
-const buildVoiceNarrative = new Function('countVoiceWords', source.slice(start, end) + '\\nreturn buildVoiceNarrative;')(countWords);
+const countWords = value => String(value || '').trim().split(/\s+/).filter(Boolean).length;
+const buildVoiceNarrative = new Function('countVoiceWords', source.slice(start, end) + '\nreturn buildVoiceNarrative;')(countWords);
 
 test('cada guion de plantilla respeta el rango de 55 a 75 palabras', () => {
   for (let seed = 0; seed < 9; seed++) {
@@ -45,7 +45,7 @@ test('evita guiones demasiado parecidos a los ya generados en la semana', () => 
 
 test('no inventa especificaciones, prestaciones ni cifras del producto', () => {
   const result = buildVoiceNarrative('Aspiradora inalámbrica', 3, { category: 'Electrodomésticos' });
-  assert.doesNotMatch(result.text, /\\b(1200|2000|watts?|litros?|horas de autonomía|impermeable|bluetooth 5\\.\\d)\\b/i);
+  assert.doesNotMatch(result.text, /\b(1200|2000|watts?|litros?|horas de autonomía|impermeable|bluetooth 5\.\d)\b/i);
   assert.match(result.text, /Aspiradora inalámbrica/i);
 });
 
