@@ -536,7 +536,7 @@ function make(){
   const postText='['+(isCampaign?campaignName+' · '+phase:'Contenido diario · '+theme)+']\n'+hook+'\n'+body+'\n'+cta+(platform?'\n'+hashtags:'\n'+(url||'[Agregar enlace afiliado verificado]'));
   const creative=creativeFormats[(day*3+slot*5+listIndex*7+(isCampaign?4:0))%creativeFormats.length];
   const voiceSeed=(day*11+slot*7+listIndex*13+(isCampaign?5:0));
-  const previousScripts=out.filter(p=>p.track===kind&&p.channel===channel).map(p=>p.videoScript||'').filter(Boolean);\n  const voiceNarrative=buildVoiceNarrative(title,voiceSeed,{isCampaign,campaignName,category:list.name,previousScripts});
+  const previousScripts=[...db.posts.filter(p=>p.track===kind&&p.videoScript).map(p=>p.videoScript),...out.filter(p=>p.track===kind).map(p=>p.videoScript||'')].filter(Boolean);\n  const voiceNarrative=buildVoiceNarrative(title,voiceSeed,{isCampaign,campaignName,category:list.name,previousScripts});
   const spoken=voiceNarrative.lines;
   const script=voiceNarrative.text;
   const scenes=spoken.map((narration,i)=>{
