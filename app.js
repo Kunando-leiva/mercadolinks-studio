@@ -445,6 +445,8 @@ function buildVoiceNarrative(title,seed,context={}){
   return score(a)-score(b);
  });
  let chosen=ordered[0].candidate;
+ const lines=chosen.lines.map(line=>{const parts=String(line).trim().split(/\s+/);return parts.length>14?parts.slice(0,14).join(' ').replace(/[,:;]$/,'')+'.':line});
+ chosen={...chosen,lines};
  const text=chosen.lines.join(' ');
  const wordCount=countVoiceWords(text);
  const opening=chosen.lines[0].split(/\s+/).slice(0,5).join(' ');
