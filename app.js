@@ -325,7 +325,7 @@ function selectHashtags(title='',category=''){
   [/auricular|headset/,'#Tecnologia','#Auriculares'],[/parlante|audio|soundbar/,'#Tecnologia','#Audio'],
   [/tablet|ipad/,'#Tecnologia','#Tablets'],[/gaming|playstation|xbox|nintendo|joystick/,'#Gaming','#Videojuegos'],
   [/teclado|mouse|monitor|webcam|impresora/,'#Computacion','#AccesoriosPC'],
-  [/heladera|lavarropa|microondas|freidora|cafetera|licuadora|aspiradora|ventilador/,'#Electrodomesticos','#Hogar'],
+  [/electrodomesticos|electrohogar|heladera|lavarropa|microondas|freidora|cafetera|licuadora|aspiradora|ventilador/,'#Electrodomesticos','#Hogar'],
   [/mueble|sillon|colchon|lampara|deco|decoracion|organizador|iluminacion/,'#Hogar','#Decoracion'],
   [/perro|canino|correa|comedero|juguete para perro/,'#Mascotas','#Perros'],[/gato|felino|rascador|arena para gato/,'#Mascotas','#Gatos'],
   [/mascota/,'#Mascotas','#AccesoriosParaMascotas'],[/fitness|gym|entrenamiento|mancuerna|yoga|bicicleta fija/,'#Fitness','#Entrenamiento'],
@@ -521,7 +521,7 @@ const aiButton=btn(f,'Generar con IA seleccionada',()=>{
      window.__mlWeeklyFallbacks++;
     }
 
-    const result={...x,hook:idea.hook.trim(),cta:idea.cta.trim(),hashtags:x.hashtags,plates:idea.plates,imageTitle:idea.hook.trim(),imageSubtitle:idea.copy.trim(),imageCta:idea.cta.trim(),imagePrompt:x.imagePrompt+' Dirección visual IA: '+idea.visual.trim().slice(0,180)+'. La ilustración debe ocupar todo el encuadre, sin texto ni áreas reservadas.',text:'['+x.campaign+' · '+x.phase+' ]\n'+idea.hook.trim()+'\n'+idea.copy.trim()+'\n'+idea.cta.trim()+'\n'+(x.channel==='WhatsApp'?(x.url||'[Agregar enlace afiliado verificado]'):'')+'\nEnlace de afiliado.\n'+(x.channel==='Instagram Stories'?x.hashtags:'')};if(x.channel==='Instagram Stories')Object.assign(result,buildInstagramPackage(result,{hook:idea.hook.trim(),body:idea.copy.trim(),cta:idea.cta.trim(),hashtags:x.hashtags,stories:idea.stories,question:idea.question}));
+    const result={...x,hook:idea.hook.trim(),cta:idea.cta.trim(),hashtags:x.hashtags,plates:idea.plates,imageTitle:idea.hook.trim(),imageSubtitle:idea.copy.trim(),imageCta:idea.cta.trim(),imagePrompt:x.imagePrompt+' Dirección visual IA: '+idea.visual.trim().slice(0,180)+'. La ilustración debe ocupar todo el encuadre, sin texto ni áreas reservadas.',text:'['+x.campaign+' · '+x.phase+']\n'+idea.hook.trim()+'\n'+idea.copy.trim()+'\n'+idea.cta.trim()+'\n'+(x.channel==='WhatsApp'?(x.url||'[Agregar enlace afiliado verificado]'):'')+'\nEnlace de afiliado.\n'+(x.channel==='Instagram Stories'?x.hashtags:'')};if(x.channel==='Instagram Stories')Object.assign(result,buildInstagramPackage(result,{hook:idea.hook.trim(),body:idea.copy.trim(),cta:idea.cta.trim(),hashtags:x.hashtags,stories:idea.stories,question:idea.question}));
     if(!store([result]))throw Error('No se pudo guardar el borrador de '+x.title);
     saved++;
     const usage=aiProvider==='ollama'?(window.__mlOllamaUsage||{}):(window.__mlGeminiUsage||{});
