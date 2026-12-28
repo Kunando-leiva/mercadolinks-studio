@@ -317,31 +317,51 @@ const HASHTAG_LIBRARY={
  cocina:['#cocina','#utensiliosdecocina','#reposteria']
 }
 function selectHashtags(title='',category=''){
- const text=(String(title)+' '+String(category)).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
- const groups=[];
- if(/celular|telefono|smartphone|notebook|pc|comput|auricular|parlante|tablet|monitor|teclado|mouse|gaming|playstation|xbox|camara|cargador|tecnolog|gadgets?/.test(text))groups.push('tecnologia');
- if(/hogar|casa|deco|decor|mueble|sillon|colchon|lampara|ilumin|limpieza|aspiradora|organizador|electro|heladera|lavarropa|ventilador/.test(text))groups.push('hogar');
- if(/mascota|perro|gato|canino|felino|comedero|correa|rascador/.test(text))groups.push('mascotas');
- if(/fitness|gym|entren|deport|muscul|yoga|mancuerna|bicicleta fija/.test(text))groups.push('fitness');
- if(/ropa|moda|zapatilla|calzado|reloj|cartera|mochila|belleza|skincare|cosmet/.test(text))groups.push('moda_belleza');
- if(/cocina|sarten|olla|vajilla|utensilio|freidora|cafetera|licuadora|reposteria/.test(text))groups.push('cocina');
- const shuffle=items=>{const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
- const specific=[...new Set(groups.flatMap(key=>HASHTAG_LIBRARY[key]||[]))];
- const general=HASHTAG_LIBRARY.general.filter(tag=>!['#buenosaires','#ideaspararegalar'].includes(tag));
- if(!specific.length)return shuffle(HASHTAG_LIBRARY.general).slice(0,5).join(' ');
- const selected=shuffle(specific).slice(0,3);
- const identity=shuffle(['#MercadoLinks','#argentina']);
- const broad=shuffle(general.filter(tag=>!identity.includes(tag)&&!selected.includes(tag)));
- const result=[...selected,...identity.slice(0,1),...broad.slice(0,1)];
- return shuffle(result).slice(0,5).join(' ');
+ const text=(String(title)+' '+String(category)).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),tags=['#MercadoLinks'];
+ const add=(...values)=>values.forEach(v=>{if(v&&!tags.includes(v)&&tags.length<5)tags.push(v)});
+ const rules=[
+  [/celular|telefono|smartphone|iphone|android/,'#TecnologiaArgentina','#Celulares'],
+  [/notebook|laptop|computadora|pc gamer|computacion/,'#TecnologiaArgentina','#Notebooks'],
+  [/auricular|headset/,'#Tecnologia','#Auriculares'],[/parlante|audio|soundbar/,'#Tecnologia','#Audio'],
+  [/tablet|ipad/,'#Tecnologia','#Tablets'],[/gaming|playstation|xbox|nintendo|joystick/,'#Gaming','#Videojuegos'],
+  [/teclado|mouse|monitor|webcam|impresora/,'#Computacion','#AccesoriosPC'],
+  [/heladera|lavarropa|microondas|freidora|cafetera|licuadora|aspiradora|ventilador/,'#Electrodomesticos','#Hogar'],
+  [/mueble|sillon|colchon|lampara|deco|decoracion|organizador|iluminacion/,'#Hogar','#Decoracion'],
+  [/perro|canino|correa|comedero|juguete para perro/,'#Mascotas','#Perros'],[/gato|felino|rascador|arena para gato/,'#Mascotas','#Gatos'],
+  [/mascota/,'#Mascotas','#AccesoriosParaMascotas'],[/fitness|gym|entrenamiento|mancuerna|yoga|bicicleta fija/,'#Fitness','#Entrenamiento'],
+  [/zapatilla|calzado/,'#Moda','#Zapatillas'],[/ropa|moda|cartera|mochila|reloj/,'#Moda','#Accesorios'],
+  [/skincare|belleza|cosmet/,'#Belleza','#CuidadoPersonal'],[/cocina|sarten|olla|vajilla|utensilio|reposteria/,'#Cocina','#UtensiliosDeCocina']
+ ];
+ const match=rules.find(rule=>rule[0].test(text));
+ if(match)add(match[1],match[2]);
+ else if(/tecnologia|electrodomesticos|gaming/.test(text))add('#Tecnologia');
+ else if(/hogar|decoracion/.test(text))add('#Hogar');
+ else if(/mascotas/.test(text))add('#Mascotas');
+ else if(/fitness|gym/.test(text))add('#Fitness');
+ else if(/moda|belleza/.test(text))add('#Moda');
+ else if(/cocina/.test(text))add('#Cocina');
+ else add('#Recomendaciones');
+ add('#ComprasOnline','#Argentina');
+ return tags.slice(0,5).join(' ');
 }
-
+function editorialFallback(title='',category=''){
+ const t=String(title||category||'esta selección').trim(),c=(String(category)+' '+String(title)).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ if(/celular|notebook|comput|tecnolog|auricular|tablet|gaming|monitor/.test(c))return 'Antes de elegir, comprobá la compatibilidad con tus dispositivos y el uso que pensás darle. Revisá conexiones, medidas, accesorios incluidos y condiciones de garantía en la publicación del vendedor.';
+ if(/electrodomest|heladera|lavarropa|microondas|freidora|cafetera|licuadora/.test(c))return 'Compará dimensiones, capacidad y consumo según el espacio disponible y la frecuencia de uso. Confirmá las especificaciones técnicas y las condiciones de entrega en la publicación antes de decidir.';
+ if(/mascota|perro|gato/.test(c))return 'Priorizá el tamaño adecuado para tu mascota, los materiales y la facilidad de limpieza. Revisá medidas y recomendaciones de uso en la publicación para comprobar que sea apropiado.';
+ if(/fitness|gym|entren|deport/.test(c))return 'Pensá qué tipo de actividad vas a realizar y cuánto espacio tenés disponible. Antes de elegir, compará medidas, materiales y niveles de uso indicados por el vendedor.';
+ if(/hogar|deco|mueble|decoracion|ilumin/.test(c))return 'Tomá las medidas del espacio antes de elegir y compará materiales, dimensiones y mantenimiento. Las fotos orientan, pero la ficha del vendedor es la referencia para confirmar cada detalle.';
+ if(/cocina|sarten|olla|vajilla|utensilio/.test(c))return 'Antes de elegir, revisá dimensiones, materiales y compatibilidad con tu forma de cocinar. Compará las indicaciones de cuidado y limpieza que informa cada publicación.';
+ return 'Antes de elegir '+t+', definí para qué lo necesitás y qué características son prioritarias. Compará medidas, materiales y condiciones informadas en cada publicación; no te quedes solamente con la foto.';
+}
 function buildInstagramPackage(post,overrides={}){
- const title=String(post.title||'este producto').trim(),hook=String(overrides.hook||post.hook||'').trim(),body=String(overrides.body||post.imageSubtitle||'').trim(),cta=String(overrides.cta||post.cta||'').trim(),script=String(post.videoScript||'').trim(),hashtags=String(overrides.hashtags||post.hashtags||selectHashtags(title)).trim();
- const storyOne=hook||('¿Estás buscando '+title+'? Antes de elegir, mirá qué opciones existen y qué necesitás realmente.');
- const storyTwo='Compará las características y revisá la información de cada publicación. ¿Qué valorás más al elegir '+title.toLowerCase()+'?';
+ const title=String(post.title||'este producto').trim(),hook=String(overrides.hook||post.hook||'').trim(),body=String(overrides.body||post.imageSubtitle||editorialFallback(title,post.category)).trim(),cta=String(overrides.cta||post.cta||'').trim(),script=String(post.videoScript||'').trim(),hashtags=String(overrides.hashtags||post.hashtags||selectHashtags(title,post.category)).trim();
+ const stories=Array.isArray(overrides.stories)?overrides.stories:[];
+ const storyOne=String(stories[0]||hook||('Antes de elegir '+title+', revisá qué características son importantes para tu uso.'));
+ const storyTwo=String(stories[1]||('¿Qué dato revisarías primero antes de elegir '+title+'?'));
+ const question=String(overrides.question||('Cuando comparás '+title+', ¿qué priorizás: características, tamaño o condiciones de compra?'));
  const pd='Este contenido puede incluir enlaces de afiliado. Si comprás desde ellos, MercadoLinks puede recibir una comisión, sin costo adicional para vos.';
- return {instagram:{centralStories:[{slot:'Mañana · Gancho visual',visual:'Plano protagonista de '+title+' con el personaje oficial presentándolo. Tomar como referencia la primera escena del video.',text:storyOne},{slot:'Tarde/noche · Interacción',visual:'Primer plano de un detalle visible de '+title+' o composición con alternativas. Mantener continuidad visual de MercadoLinks.',text:storyTwo}],description:{title:(hook?hook.replace(/[.!?]+$/,''):title)+' | '+title,body:body||('Explorá esta selección de '+title+'. Revisá características, compará alternativas y elegí según el uso que necesitás.'),cta:cta||'Entrá al enlace para consultar el precio y la disponibilidad actualizados.',disclaimer:pd,hashtags},script:{duration:'Aprox. 30 segundos',text:script},community:{pinned:'Antes de decidir, ¿qué hacés primero? Escribí COMPARAR si revisás varias opciones o ELEGIR si ya encontraste lo que buscabas. 👇',replies:{COMPARAR:'Buena decisión. Comparar características y revisar la información de cada publicación ayuda a elegir con más criterio. Encontrá las opciones en el enlace de la publicación.',ELEGIR:'¡Que encuentres la opción que mejor se adapte a lo que necesitás! Revisá la descripción y consultá el precio y la disponibilidad actualizados en el enlace.',default:'Gracias por comentar. En MercadoLinks compartimos opciones para explorar y comparar. ¿Qué característica es la más importante para vos?'},keywords:['COMPARAR','ELEGIR']}}};
+ return {instagram:{centralStories:[{slot:'Historia 1 · Dato útil',visual:'Plano del producto o categoría mostrando el criterio de elección mencionado en el texto.',text:storyOne},{slot:'Historia 2 · Interacción',visual:'Segundo encuadre diferente que acompañe la pregunta y permita responder con encuesta o caja de preguntas.',text:storyTwo}],description:{title:(hook?hook.replace(/[.!?]+$/,''):title)+' | '+title,body,cta:cta||'Consultá la publicación desde el enlace y verificá el precio y la disponibilidad actualizados.',disclaimer:pd,hashtags},script:{duration:'Duración según audio generado',text:script},community:{pinned:question+' 👇',replies:{COMPARAR:'Es un buen criterio. Revisá las especificaciones y condiciones de cada publicación antes de decidir.',ELEGIR:'Antes de confirmar, verificá que las características y condiciones de la publicación coincidan con lo que necesitás.',default:'Gracias por participar. ¿Qué dato te gustaría que revisemos en próximas publicaciones?'},keywords:['COMPARAR','ELEGIR']}}};
 }
 function make(){
  const out=[];
@@ -476,30 +496,32 @@ const aiButton=btn(f,'Generar con IA seleccionada',()=>{
   let saved=0,inputTokens=0,outputTokens=0,totalTokens=0;window.__mlWeeklyFallbacks=0;
   try{
    for(let i=0;i<rows.length;i++){
-    const x=rows[i],prompt='MercadoLinks Argentina. Redactá una pieza original, útil y natural en español argentino. No inventes precios, descuentos, stock, ventas, comisiones, características ni enlaces. No repitas fórmulas entre piezas. Adaptá el enfoque a producto, canal y etapa. Instagram Stories: exactamente 3 textos breves para placas. WhatsApp: una sola placa y mensaje directo. No generes hashtags: se asignan desde una biblioteca local curada. Incluí aviso de enlace afiliado en el copy. Devolvé solo JSON: {"hook":"","copy":"","cta":"","visual":"","plates":[""]}. visual: una única dirección visual concreta de máximo 18 palabras, sin texto en la imagen. hook: apertura concreta. copy: 2 o 3 frases útiles, sin repetir el hook. cta: invitación natural. Contexto: '+JSON.stringify({producto:x.title,canal:x.channel==='Instagram Stories'?'Instagram Stories':'WhatsApp',fecha:x.date.slice(0,10),etapa:x.phase,campaña:x.campaign,objetivo:x.phaseGuidance,estilo:cfg.contentStyle,tono:cfg.voiceStyle,angulo:x.imageTitle});
-    const expectedPlates=x.channel==='Instagram Stories'?3:1;
-    const ideaSchema={type:'object',properties:{hook:{type:'string'},copy:{type:'string'},cta:{type:'string'},visual:{type:'string'},plates:{type:'array',items:{type:'string'},minItems:expectedPlates,maxItems:expectedPlates}},required:['hook','copy','cta','visual','plates'],additionalProperties:false};
-    const validateIdea=value=>{const missing=['hook','copy','cta','visual'].filter(k=>typeof value?.[k]!=='string'||!value[k].trim());if(!Array.isArray(value?.plates)||value.plates.length!==expectedPlates||value.plates.some(v=>typeof v!=='string'||!v.trim()))missing.push('plates ('+expectedPlates+' textos)');return missing};
+    const x=rows[i],prompt='Actuá como editor de contenidos de Instagram especializado en comercio electrónico argentino. Redactá una pieza original y útil, no publicidad vacía. La narración del video ya cumple la función de presentar el tema: el copy debe aportar INFORMACIÓN COMPLEMENTARIA y NO repetir, resumir ni parafrasear ninguna frase o idea del relato. Escribí 35 a 55 palabras con criterios concretos que la persona pueda comprobar antes de comprar. Si solo conocés el nombre del producto o categoría, ofrecé una guía de evaluación aplicable y transparente; no inventes características. Prohibido usar relleno como “explorá esta selección”, “hay opciones para todos”, “elegí lo que necesitás” o “MercadoLinks te acompaña”. hook: gancho concreto y específico. copy: valor práctico distinto de la narración. cta: acción clara hacia el enlace, sin urgencia falsa. visual: dirección visual concreta de máximo 18 palabras. Instagram Stories: exactamente 3 textos de placa diferentes y 2 textos para historias centrales, el primero aporta un dato útil y el segundo invita a interactuar; WhatsApp: una placa y mensaje directo, sin historias. question: pregunta específica para comentario. No generes hashtags: se asignan con una taxonomía local de hasta cinco etiquetas. No inventes precios, descuentos, stock, ventas, comisiones, características ni enlaces. Incluí aviso de enlace afiliado en el copy final. Devolvé solo JSON con hook, copy, cta, visual, plates, stories y question. Contexto: '+JSON.stringify({producto:x.title,categoria:x.category,canal:x.channel==='Instagram Stories'?'Instagram Stories':'WhatsApp',fecha:x.date.slice(0,10),etapa:x.phase,campaña:x.campaign,objetivo:x.phaseGuidance,estilo:cfg.contentStyle,tono:cfg.voiceStyle,narracion_ya_usada_en_video:x.videoScript,angulo:x.imageTitle});
+    const expectedPlates=x.channel==='Instagram Stories'?3:1,expectedStories=x.channel==='Instagram Stories'?2:0;
+    const ideaSchema={type:'object',properties:{hook:{type:'string'},copy:{type:'string'},cta:{type:'string'},visual:{type:'string'},plates:{type:'array',items:{type:'string'},minItems:expectedPlates,maxItems:expectedPlates},stories:{type:'array',items:{type:'string'},minItems:expectedStories,maxItems:expectedStories},question:{type:'string'}},required:['hook','copy','cta','visual','plates','stories','question'],additionalProperties:false};
+    const scriptTerms=String(x.videoScript||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>4&&!['antes','despues','porque','desde','tambien','sobre','puede','cada','mirar','revisar','opciones','opcion','elegir','necesitas','necesidad','mercadolinks'].includes(w));
+    const repeatsNarration=value=>{const terms=String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>4);if(terms.length<9||!scriptTerms.length)return false;const unique=[...new Set(terms)];return unique.filter(w=>scriptTerms.includes(w)).length/unique.length>=.55};
+    const validateIdea=value=>{const missing=['hook','copy','cta','visual','question'].filter(k=>typeof value?.[k]!=='string'||!value[k].trim());if(!Array.isArray(value?.plates)||value.plates.length!==expectedPlates||value.plates.some(v=>typeof v!=='string'||!v.trim()))missing.push('plates ('+expectedPlates+' textos)');if(!Array.isArray(value?.stories)||value.stories.length!==expectedStories||value.stories.some(v=>typeof v!=='string'||!v.trim()))missing.push('stories ('+expectedStories+' textos)');if(repeatsNarration(value?.copy))missing.push('copy repite términos centrales de la narración');return missing};
     let idea;
-    try{idea=await gemini(prompt,{maxOutputTokens:900,temperature:.25,format:ideaSchema})}catch(error){if(aiProvider==='ollama'&&/no devolvió JSON válido/i.test(error.message))idea={};else throw error}
+    try{idea=await gemini(prompt,{maxOutputTokens:1200,temperature:.35,format:ideaSchema})}catch(error){if(aiProvider==='ollama'&&/no devolvió JSON válido/i.test(error.message))idea={};else throw error}
     let missing=validateIdea(idea);
     if(missing.length){
-     const repair='Corregí el objeto JSON incompleto. Devolvé ÚNICAMENTE un objeto JSON válido, sin Markdown ni explicaciones, con estas claves obligatorias: hook (string), copy (string), cta (string), visual (string de máximo 18 palabras), plates (array de exactamente '+expectedPlates+' strings breves). No omitas ninguna clave. No uses null ni arrays vacíos. Conservá lo que ya esté bien y completá lo faltante. Producto: '+x.title+'. Canal: '+x.channel+'. Respuesta incompleta: '+JSON.stringify(idea||{})+'. Claves faltantes o inválidas: '+missing.join(', ')+'.';
-     try{idea=await gemini(repair,{maxOutputTokens:900,temperature:.1,format:ideaSchema})}catch(error){idea={}}
+     const repair='Reescribí y completá este paquete editorial. Devolvé ÚNICAMENTE JSON válido con hook, copy, cta, visual, plates, stories y question. copy: 35 a 55 palabras, útil y específico para la categoría, con criterios concretos que la persona pueda comprobar; NO resumas, NO parafrasees y NO repitas la narración. Narración que NO debés repetir: '+String(x.videoScript||'')+'. stories: array de '+expectedStories+' textos distintos y breves; uno aporta un dato útil y otro invita a interactuar. question: pregunta concreta para comentario. plates: array de '+expectedPlates+' textos diferentes entre sí. Producto: '+x.title+'. Categoría: '+x.category+'. No inventes especificaciones, prestaciones, precios, descuentos ni disponibilidad. Respuesta incompleta: '+JSON.stringify(idea||{})+'. Problemas: '+missing.join(', ')+'.';
+     try{idea=await gemini(repair,{maxOutputTokens:1200,temperature:.2,format:ideaSchema})}catch(error){idea={}}
      missing=validateIdea(idea);
     }
     if(missing.length){
      const fallbackHook=String(x.hook||x.imageTitle||x.title||'Explorá esta selección').trim();
-     const fallbackCopy=String(x.imageSubtitle||x.description||'Compará alternativas y revisá los detalles antes de elegir.').trim();
-     const fallbackCta=String(x.cta||x.imageCta||'Consultá las opciones en el enlace.').trim();
+     const fallbackCopy=editorialFallback(x.title,x.category);
+     const fallbackCta='Consultá la publicación desde el enlace y verificá el precio y la disponibilidad actualizados.';
      const fallbackPlates=(Array.isArray(x.plates)?x.plates:[]).filter(v=>typeof v==='string'&&v.trim()).slice(0,expectedPlates);
      while(fallbackPlates.length<expectedPlates)fallbackPlates.push([fallbackHook,fallbackCopy,fallbackCta][fallbackPlates.length]||fallbackCta);
-     idea={hook:fallbackHook,copy:fallbackCopy,cta:fallbackCta,visual:'Producto en un contexto cotidiano, iluminación natural y composición limpia.',plates:fallbackPlates};
+     idea={hook:fallbackHook,copy:fallbackCopy,cta:fallbackCta,visual:'Producto en un contexto realista relacionado con su categoría, sin añadir características no verificadas.',plates:fallbackPlates,stories:expectedStories?['Antes de elegir, compará las características que realmente necesitás.','¿Qué dato te importa más al revisar esta publicación?']:[],question:'¿Qué característica revisás primero antes de elegir '+x.title+'?'};
      if(typeof window.__mlWeeklyFallbacks!=='number')window.__mlWeeklyFallbacks=0;
      window.__mlWeeklyFallbacks++;
     }
 
-    const result={...x,hook:idea.hook.trim(),cta:idea.cta.trim(),hashtags:x.hashtags,plates:idea.plates,imageTitle:idea.hook.trim(),imageSubtitle:idea.copy.trim(),imageCta:idea.cta.trim(),imagePrompt:x.imagePrompt+' Dirección visual IA: '+idea.visual.trim().slice(0,180)+'. La ilustración debe ocupar todo el encuadre, sin texto ni áreas reservadas.',text:'['+x.campaign+' · '+x.phase+']\n'+idea.hook.trim()+'\n'+idea.copy.trim()+'\n'+idea.cta.trim()+'\n'+(x.channel==='WhatsApp'?(x.url||'[Agregar enlace afiliado verificado]'):'')+'\nEnlace de afiliado.\n'+(x.channel==='Instagram Stories'?x.hashtags:'')};if(x.channel==='Instagram Stories')Object.assign(result,buildInstagramPackage(result,{hook:idea.hook.trim(),body:idea.copy.trim(),cta:idea.cta.trim(),hashtags:x.hashtags}));
+    const result={...x,hook:idea.hook.trim(),cta:idea.cta.trim(),hashtags:x.hashtags,plates:idea.plates,imageTitle:idea.hook.trim(),imageSubtitle:idea.copy.trim(),imageCta:idea.cta.trim(),imagePrompt:x.imagePrompt+' Dirección visual IA: '+idea.visual.trim().slice(0,180)+'. La ilustración debe ocupar todo el encuadre, sin texto ni áreas reservadas.',text:'['+x.campaign+' · '+x.phase+' ]\n'+idea.hook.trim()+'\n'+idea.copy.trim()+'\n'+idea.cta.trim()+'\n'+(x.channel==='WhatsApp'?(x.url||'[Agregar enlace afiliado verificado]'):'')+'\nEnlace de afiliado.\n'+(x.channel==='Instagram Stories'?x.hashtags:'')};if(x.channel==='Instagram Stories')Object.assign(result,buildInstagramPackage(result,{hook:idea.hook.trim(),body:idea.copy.trim(),cta:idea.cta.trim(),hashtags:x.hashtags,stories:idea.stories,question:idea.question}));
     if(!store([result]))throw Error('No se pudo guardar el borrador de '+x.title);
     saved++;
     const usage=aiProvider==='ollama'?(window.__mlOllamaUsage||{}):(window.__mlGeminiUsage||{});
