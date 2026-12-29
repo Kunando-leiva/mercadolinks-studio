@@ -287,7 +287,7 @@ function buildNarrative(title,angle,day,slot,kind,campaignName,daysToEvent,listI
  ];
  const seed=Math.abs((Number(listIndex)||0)*11+(Number(day)||0)*3+(Number(slot)||0)*5+(isCampaign?7:0));
  const selected=templateStyle.value==='auto'?styles[seed%styles.length]:styles[['story','question','guide','comparison','checklist','direct'].indexOf(templateStyle.value)%styles.length]||styles[seed%styles.length];
- let hook=String(angle?.hook||selected.hook).replaceAll('{title}',t),body=String(angle?.copy||selected.body).replaceAll('{title}',t);
+ const useAngle=templateStyle.value==='auto';let hook=String(useAngle?(angle?.hook||selected.hook):selected.hook).replaceAll('{title}',t),body=String(useAngle?(angle?.copy||selected.body):selected.body).replaceAll('{title}',t);
  if(isCampaign){
   const countdown=daysToEvent>1?'Faltan '+daysToEvent+' días para '+campaignName+'.':daysToEvent===1?'Mañana comienza '+campaignName+'.':daysToEvent===0?'Hoy comienza '+campaignName+'.':'El inicio de '+campaignName+' fue hace '+Math.abs(daysToEvent)+' días.';
   const campaignHooks=[
