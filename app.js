@@ -376,15 +376,78 @@ function selectHashtags(title='',category=''){
  add('#ComprasOnline','#Argentina');
  return tags.slice(0,5).join(' ');
 }
-function editorialFallback(title='',category=''){
+function editorialSeedIndex(seed,length){
+ const raw=String(seed??'0');let hash=0;
+ for(let i=0;i<raw.length;i++)hash=(hash*31+raw.charCodeAt(i))>>>0;
+ return hash%length;
+}
+function editorialFallbackHook(title='',seed=0){
+ const t=String(title||'esta selección').trim();
+ const options=[
+  '¿Qué dato te falta para decidir sobre '+t+'?',
+  'El uso real cambia lo que conviene mirar en '+t+'.',
+  'Una foto muestra el aspecto, pero no toda la información de '+t+'.',
+  'Antes de comparar '+t+', definí qué necesitás resolver.',
+  'Hay una diferencia entre lo que llama la atención y lo que realmente sirve en '+t+'.',
+  'La elección empieza mucho antes de abrir el carrito: empieza por entender '+t+'.',
+  '¿Qué característica tendría más peso en tu búsqueda de '+t+'?'
+ ];
+ return options[editorialSeedIndex(seed,options.length)];
+}
+function editorialFallback(title='',category='',seed=0){
  const t=String(title||category||'esta selección').trim(),c=(String(category)+' '+String(title)).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
- if(/celular|notebook|comput|tecnolog|auricular|tablet|gaming|monitor/.test(c))return 'Antes de elegir, comprobá la compatibilidad con tus dispositivos y el uso que pensás darle. Revisá conexiones, medidas, accesorios incluidos y condiciones de garantía en la publicación del vendedor.';
- if(/electrodomest|heladera|lavarropa|microondas|freidora|cafetera|licuadora/.test(c))return 'Compará dimensiones, capacidad y consumo según el espacio disponible y la frecuencia de uso. Confirmá las especificaciones técnicas y las condiciones de entrega en la publicación antes de decidir.';
- if(/mascota|perro|gato/.test(c))return 'Priorizá el tamaño adecuado para tu mascota, los materiales y la facilidad de limpieza. Revisá medidas y recomendaciones de uso en la publicación para comprobar que sea apropiado.';
- if(/fitness|gym|entren|deport/.test(c))return 'Pensá qué tipo de actividad vas a realizar y cuánto espacio tenés disponible. Antes de elegir, compará medidas, materiales y niveles de uso indicados por el vendedor.';
- if(/hogar|deco|mueble|decoracion|ilumin/.test(c))return 'Tomá las medidas del espacio antes de elegir y compará materiales, dimensiones y mantenimiento. Las fotos orientan, pero la ficha del vendedor es la referencia para confirmar cada detalle.';
- if(/cocina|sarten|olla|vajilla|utensilio/.test(c))return 'Antes de elegir, revisá dimensiones, materiales y compatibilidad con tu forma de cocinar. Compará las indicaciones de cuidado y limpieza que informa cada publicación.';
- return 'Antes de elegir '+t+', definí para qué lo necesitás y qué características son prioritarias. Compará medidas, materiales y condiciones informadas en cada publicación; no te quedes solamente con la foto.';
+ const variants={
+  tecnologia:[
+   'En tecnología, definí primero con qué equipos necesitás que sea compatible. Después contrastá conexiones, sistema, dimensiones y requisitos publicados; si algún dato no aparece, consultalo antes de comparar alternativas.',
+   'El uso previsto cambia qué especificaciones importan: trabajo, estudio, entretenimiento o juego no exigen lo mismo. Revisá compatibilidad, puertos, tamaño y accesorios incluidos tal como figuran en la ficha.',
+   'Antes de mirar modelos, anotá qué dispositivos ya tenés y qué conexiones usás. Esa referencia permite descartar incompatibilidades y concentrarte en características que sí influyen en tu rutina.',
+   'Las fotos no alcanzan para evaluar un equipo. Contrastá medidas, conexiones, requisitos y contenido de la caja con lo que necesitás; verificá también garantía y condiciones informadas por el vendedor.'
+  ],
+  electro:[
+   'Antes de elegir un electrodoméstico, medí el espacio disponible y compará las dimensiones exteriores. Después revisá capacidad, consumo y requisitos de instalación que figuran en la ficha, además de las condiciones de entrega.',
+   'La capacidad no es el único criterio: pensá cuántas veces lo usarías y dónde va a quedar instalado. Contrastá medidas, consumo y mantenimiento con los datos publicados por el vendedor.',
+   'Dos equipos de aspecto similar pueden tener capacidades y medidas distintas. Revisá las especificaciones completas, el espacio necesario para abrir puertas o tapas y las condiciones de garantía antes de decidir.',
+   'Para comparar electrodomésticos, empezá por el espacio y la frecuencia de uso. Después verificá capacidad, potencia o consumo cuando estén informados, sin asumir prestaciones que no aparecen en la publicación.'
+  ],
+  mascotas:[
+   'Para elegir un accesorio para mascotas, comprobá las medidas y comparalas con el tamaño del animal. También revisá materiales, limpieza y recomendaciones de uso indicadas por el vendedor.',
+   'La edad, el tamaño y los hábitos de cada animal cambian qué conviene revisar. Leé las dimensiones, los materiales y las indicaciones de cuidado antes de sumar una opción a la lista.',
+   'No te guíes solo por la foto: verificá medidas, terminaciones y facilidad de limpieza. Si la publicación no aclara para qué tamaño de animal está pensado, consultalo antes de comprar.',
+   'Un producto para mascotas tiene que encajar con el animal y con el espacio de casa. Contrastá dimensiones, materiales y mantenimiento con las indicaciones concretas de la publicación.'
+  ],
+  fitness:[
+   'El equipo adecuado depende de la actividad y del espacio que tengas. Revisá dimensiones, materiales, peso admitido y recomendaciones de uso únicamente cuando esos datos estén especificados en la publicación.',
+   'Antes de elegir un artículo de entrenamiento, pensá dónde lo vas a guardar y qué actividad realizás. Compará medidas, materiales y condiciones de uso informadas por el vendedor.',
+   'No todo accesorio sirve para cualquier rutina. Identificá el ejercicio que querés realizar y verificá dimensiones, ajustes y materiales en la ficha, sin dar por hechas prestaciones no indicadas.',
+   'El espacio disponible puede ser tan importante como el tipo de ejercicio. Medí el lugar, compará las dimensiones publicadas y revisá qué cuidados requiere cada alternativa.'
+  ],
+  hogar:[
+   'Antes de sumar algo al hogar, medí el lugar donde pensás ubicarlo. Compará dimensiones, materiales, montaje y mantenimiento; las fotografías ayudan a imaginarlo, pero la ficha confirma los datos.',
+   'La combinación con el ambiente depende de medidas y materiales, no solamente del color de la foto. Revisá dimensiones, sistema de armado y limpieza para evitar sorpresas al recibirlo.',
+   'Pensá cómo se va a usar y cuánto espacio necesita alrededor. Después contrastá medidas, materiales y condiciones de montaje con la información que publica el vendedor.',
+   'Para comparar artículos de hogar, anotá primero las medidas disponibles y el uso esperado. Revisá terminaciones, mantenimiento y requisitos de instalación cuando estén detallados en la publicación.'
+  ],
+  cocina:[
+   'En cocina, el material y las dimensiones pueden cambiar la experiencia de uso. Comprobá medidas, compatibilidad con tu equipamiento y recomendaciones de limpieza que estén expresamente indicadas.',
+   'Antes de elegir un utensilio, revisá para qué tipo de preparación lo necesitás. Compará dimensiones, materiales y cuidados; no supongas compatibilidad si la publicación no la especifica.',
+   'El tamaño, el material y la limpieza son criterios concretos para comparar artículos de cocina. Buscá esos datos en la ficha y consultá al vendedor cuando falte información importante.',
+   'No todos los utensilios encajan con cualquier cocina. Verificá medidas, materiales y compatibilidad declarada, y considerá cómo vas a guardarlo y limpiarlo después de usarlo.'
+  ],
+  moda:[
+   'En moda, la guía de talles es más útil que una referencia visual. Compará las medidas publicadas, revisá la composición de los materiales y confirmá las condiciones de cambio antes de elegir.',
+   'El calce puede variar entre modelos y marcas. Tomá tus medidas y contrastalas con la tabla de la publicación; también revisá materiales, cuidados y política de cambios.',
+   'Antes de decidir por el diseño, comprobá talle, medidas y composición. Si la tabla no aclara cómo se tomaron las medidas, consultá al vendedor para evitar una elección a ciegas.',
+   'Una foto no confirma cómo va a quedar una prenda o calzado. Revisá la guía de talles, los materiales y las condiciones de devolución que figuran en la publicación.'
+  ],
+  general:[
+   'Antes de comparar alternativas, anotá qué necesitás resolver y qué condiciones son indispensables. Después revisá medidas, materiales y datos informados; si algo no aparece en la ficha, no lo des por confirmado.',
+   'La primera impresión sirve para descubrir opciones, pero no para confirmar detalles. Leé la descripción completa, compará la información disponible y consultá cualquier característica que no esté especificada.',
+   'Para tomar una decisión con criterio, separá lo imprescindible de lo accesorio. Contrastá cada punto con los datos de la publicación y descartá las opciones que no expliquen lo que necesitás saber.',
+   'No hace falta revisar todo al mismo tiempo. Empezá por el uso que le vas a dar, identificá dos o tres criterios importantes y verificá esos datos directamente en cada publicación.'
+  ]
+ };
+ const group=/celular|notebook|comput|tecnolog|auricular|tablet|gaming|monitor/.test(c)?'tecnologia':/electrodomest|heladera|lavarropa|microondas|freidora|cafetera|licuadora/.test(c)?'electro':/mascota|perro|gato/.test(c)?'mascotas':/fitness|gym|entren|deport/.test(c)?'fitness':/hogar|deco|mueble|decoracion|ilumin/.test(c)?'hogar':/cocina|sarten|olla|vajilla|utensilio/.test(c)?'cocina':/moda|zapatilla|calzado|ropa|cartera|mochila/.test(c)?'moda':'general';
+ return variants[group][editorialSeedIndex(seed,variants[group].length)];
 }
 function buildInstagramPackage(post,overrides={}){
  const title=String(post.title||'esta selección').trim(),headline=String(overrides.headline||post.imageTitle||title).trim(),hook=String(overrides.hook||post.hook||'').trim(),body=String(overrides.body||post.imageSubtitle||editorialFallback(title,post.category)).trim(),cta=String(overrides.cta||post.cta||'').trim(),script=String(post.videoScript||'').trim(),hashtags=String(overrides.hashtags||post.hashtags||selectHashtags(title,post.category)).trim();
@@ -549,9 +612,9 @@ const aiButton=btn(f,'Generar con IA seleccionada',()=>{
      missing=validateIdea(idea);
     }
     if(missing.length){
-     const fallbackHook=String(x.hook||'Conocé los detalles antes de elegir').trim();
+     const fallbackHook=editorialFallbackHook(x.title,x.narrativeSeed);
       const fallbackHeadline=String(x.imageTitle||'Detalles que sí importan').trim();
-     const fallbackCopy=editorialFallback(x.title,x.category);
+     const fallbackCopy=editorialFallback(x.title,x.category,x.narrativeSeed);
      const fallbackCta='Consultá la publicación desde el enlace y verificá el precio y la disponibilidad actualizados.';
      const fallbackPlates=(Array.isArray(x.plates)?x.plates:[]).filter(v=>typeof v==='string'&&v.trim()).slice(0,expectedPlates);
      while(fallbackPlates.length<expectedPlates)fallbackPlates.push([fallbackHook,fallbackCopy,fallbackCta][fallbackPlates.length]||fallbackCta);
