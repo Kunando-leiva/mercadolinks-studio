@@ -264,8 +264,10 @@ const voiceLabel=el('label','Estilo de narración',f);const voiceStyle=el('selec
 el('small','Las plantillas combinan estructuras diferentes y adaptan el guion al producto, el canal y el estilo elegido.',f);
 const b=el('button','Generar semana con plantillas',f);b.type='submit';
 const status=el('p','',main);const calendarButton=btn(main,'Ver semana y producir videos',()=>{page='Calendario';render();window.scrollTo(0,0)},'ml-plan-calendar-button');calendarButton.hidden=true;
-function buildNarrative(title,angle,day,slot,kind,campaignName,daysToEvent,listIndex){
+function buildNarrative(title,angle,day,slot,kind,campaignName,daysToEvent,listIndex,category=''){
  const t=String(title||'esta categoría').trim();
+ const categoryText=(String(category)+' '+t).normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
+ const categoryCue=/celular|notebook|comput|tecnolog|auricular|tablet|gaming|monitor/.test(categoryText)?'En tecnología, verificá compatibilidad, conexiones y dimensiones según el dispositivo con el que lo vas a usar.':/electrodomest|heladera|lavarropa|microondas|freidora|cafetera|licuadora/.test(categoryText)?'En electrodomésticos, contrastá dimensiones, capacidad y consumo con el espacio y la frecuencia de uso.':/mascota|perro|gato/.test(categoryText)?'Para mascotas, comprobá medidas, materiales y facilidad de limpieza según el tamaño y los hábitos del animal.':/fitness|gym|entren|deport/.test(categoryText)?'En fitness, pensá en el tipo de actividad, el espacio disponible y los materiales indicados por el vendedor.':/hogar|deco|mueble|decoracion|ilumin/.test(categoryText)?'En hogar, medí el espacio y revisá materiales, montaje y mantenimiento informados.':/moda|zapatilla|calzado|ropa|cartera|mochila/.test(categoryText)?'En moda, revisá la guía de talles, los materiales y las condiciones de cambio antes de elegir.':/cocina|sarten|olla|vajilla|utensilio/.test(categoryText)?'En cocina, compará materiales, medidas y compatibilidad con tu forma de cocinar.':'Contrastá lo que necesitás con los datos concretos de la publicación y descartá lo que no puedas verificar.';
  const isCampaign=kind==='campaign';
  const styles=[
   {name:'Curiosidad',hook:'Hay un detalle de '+t+' que vale la pena mirar antes de elegir.',body:'No se trata de comprar por comprar: primero descubrí qué alternativas existen y cuáles responden a lo que necesitás.'},
@@ -283,9 +285,9 @@ function buildNarrative(title,angle,day,slot,kind,campaignName,daysToEvent,listI
   {name:'Pausa inteligente',hook:'Antes de sumar '+t+' al carrito, frená un segundo.',body:'Preguntate si responde a una necesidad real, si sus características te sirven y si la información de la publicación está clara.'},
   {name:'La pregunta clave',hook:'¿Qué tendría que ofrecer '+t+' para que realmente valga la pena para vos?',body:'La respuesta depende de tu uso y tus prioridades. Por eso conviene comparar información concreta en lugar de decidir solo por apariencia.'}
  ];
- const seed=Math.abs((Number(listIndex)||0)+(isCampaign?7:0));
+ const seed=Math.abs((Number(listIndex)||0)*11+(Number(day)||0)*3+(Number(slot)||0)*5+(isCampaign?7:0));
  const selected=templateStyle.value==='auto'?styles[seed%styles.length]:styles[['story','question','guide','comparison','checklist','direct'].indexOf(templateStyle.value)%styles.length]||styles[seed%styles.length];
- let hook=selected.hook,body=selected.body;
+ let hook=String(angle?.hook||selected.hook).replaceAll('{title}',t),body=String(angle?.copy||selected.body).replaceAll('{title}',t);
  if(isCampaign){
   const countdown=daysToEvent>1?'Faltan '+daysToEvent+' días para '+campaignName+'.':daysToEvent===1?'Mañana comienza '+campaignName+'.':daysToEvent===0?'Hoy comienza '+campaignName+'.':'El inicio de '+campaignName+' fue hace '+Math.abs(daysToEvent)+' días.';
   const campaignHooks=[
@@ -325,18 +327,8 @@ function buildNarrative(title,angle,day,slot,kind,campaignName,daysToEvent,listI
  };
  const openerList=voiceOpeners[voiceStyle.value]||voiceOpeners.natural;
  const opener=openerList[(seed+2)%openerList.length];
- const middle=[
-  'Mirá las características disponibles y preguntate cuáles son importantes para tu caso.',
-  'No te quedes solo con la imagen: revisá la descripción y los detalles de la publicación.',
-  'Comparar alternativas te permite entender qué ofrece cada una y qué necesitás realmente.',
-  'Guardá las opciones que te llamen la atención y volvé a revisarlas antes de decidir.'
- ];
- const brandLines=[
-  'En MercadoLinks reunimos ideas para ayudarte a explorar.',
-  'Desde MercadoLinks te acercamos alternativas para que compares.',
-  'La selección de hoy está pensada para que tengas más opciones a mano.',
-  'MercadoLinks te acompaña con ideas para buscar y comparar mejor.'
- ];
+ const middle=[categoryCue,'La imagen muestra una parte; la descripción confirma los datos que no se pueden apreciar a simple vista.','Separá lo imprescindible de lo accesorio y compará únicamente criterios que puedas comprobar.','Si una característica no está informada, no la des por hecha: consultala antes de decidir.'];
+ const brandLines=['Una buena elección empieza por entender qué dato importa en tu caso.','La ficha del vendedor es la referencia para confirmar cada característica.','No hace falta que una opción tenga de todo; tiene que responder a tu necesidad.','La diferencia está en comparar información concreta, no solamente fotografías.'];
  const closings=[
   'Entrá al enlace y consultá el precio y la disponibilidad actualizados.',
   'Revisá la información vigente en el enlace antes de tomar una decisión.',
@@ -432,9 +424,9 @@ function make(){
   const isCampaign=kind==='campaign';
   const eventDelta=isCampaign?Math.round((Date.parse(eventDate.value+'T12:00:00Z')-Date.parse(ds+'T12:00:00Z'))/86400000):null;
   const phase=isCampaign?(eventDelta>1?'Faltan '+eventDelta+' días':eventDelta===1?'Mañana comienza':eventDelta===0?'Comienza hoy':'Seguimiento · '+Math.abs(eventDelta)+' días después'):'Contenido habitual';
-  const angle=angles[(listIndex+day+slot)%angles.length];
+  const angle=angles[(listIndex+day*3+slot*5+(isCampaign?2:0))%angles.length];
   const campaignName=goal.value.trim()||'Campaña especial MercadoLinks';
-  const narrative=buildNarrative(title,angle,day,slot,kind,campaignName,eventDelta,listIndex);
+  const narrative=buildNarrative(title,angle,day,slot,kind,campaignName,eventDelta,listIndex,list.name);
   const guidance=isCampaign?(eventDelta>0?'Crear expectativa gradual. Faltan '+eventDelta+' días para el inicio; invitar a explorar y comparar sin afirmar descuentos ni disponibilidad.':eventDelta===0?'La campaña comienza hoy. Comunicar solo información comprobada y dirigir a consultar precios y disponibilidad actualizados.':'La fecha de inicio pasó hace '+Math.abs(eventDelta)+' días. Evitar falsa urgencia y verificar vigencia de cada publicación.'):narrative.body;
   const platform=channel==='Instagram Stories';
   const time=timeOverride||(isCampaign?(slot?'18:00':'10:00'):(slot?'20:30':'12:30'));
@@ -460,9 +452,8 @@ function make(){
   const cta=ctaOptions[(listIndex*3+day*2+slot+(isCampaign?2:0))%ctaOptions.length];
   const hashtags=platform?selectHashtags(title,list.name):'';
   const postText='['+(isCampaign?campaignName+' · '+phase:'Contenido diario · '+theme)+']\n'+hook+'\n'+body+'\n'+cta+(platform?'\n'+hashtags:'\n'+(url||'[Agregar enlace afiliado verificado]'));
-  const creative=creativeFormats[(day*3+slot*5+listIndex*7+(isCampaign?4:0))%creativeFormats.length];
-  const spoken=creative.voice.map(line=>line.replaceAll('{title}',title));
-  if(isCampaign)spoken[0]=narrative.hook+' '+spoken[0];
+  const creative=creativeFormats[(day*7+slot*11+listIndex*13+(isCampaign?5:0))%creativeFormats.length];
+  const spoken=(Array.isArray(narrative.spoken)&&narrative.spoken.length?narrative.spoken:creative.voice).map(line=>String(line).replaceAll('{title}',title));
   const script=spoken.join(' ');
   const scenes=spoken.map((narration,i)=>{
    const sceneBeats=['Apertura: representar el problema, pregunta o descubrimiento concreto del gancho.','Detalle: acercamiento al producto para mostrar únicamente rasgos visibles y verificables.','Contexto: situar el producto en una situación cotidiana coherente con su categoría, sin atribuirle funciones.','Otra perspectiva: cambiar distancia, ángulo y contexto para aportar información visual nueva, no repetir la toma anterior.','Cierre: composición final memorable que conecte el producto con la idea central del relato.'];const action=sceneBeats[i]+' Enfoque editorial: '+angle.name+'. Dirección visual: '+String(angle.visual||'').replaceAll('{title}',title)+' Producto/categoría: '+title+'.';
@@ -472,7 +463,7 @@ function make(){
   const totalWords=words(script);
   const imagePrompt=brand+' ENFOQUE EDITORIAL: '+angle.name+'. '+campaignDirection+'TEMA / PRODUCTO: '+title+'. IDEA QUE DEBE TRANSMITIR: '+hook+'. DIRECCIÓN VISUAL: '+String(angle.visual||'').replaceAll('{title}',title)+'. Crear una escena específica que represente esta idea y esta categoría, no una ficha de catálogo ni una imagen genérica reutilizable. Mantener identidad del personaje oficial y mostrar solo rasgos visibles o datos confirmados. Vertical 9:16, estilo cómic publicitario. Sin texto, letras, números, precios, logotipos inventados ni marcas de agua; sin banners ni espacios reservados.';
   const videoPrompt='Dirección creativa MercadoLinks: '+creative.name+'. Video vertical 9:16 de 30 segundos sobre '+title+'. '+creative.description+' '+campaignDirection+'Mantener exactamente el mismo personaje oficial y coherencia del producto en cinco escenas. '+scenes.map((scene,i)=>(i+1)+') '+scene.start+'-'+scene.end+' s: '+scene.action+' Narración: '+scene.narration).join(' | ')+' La narración debe respetarse literalmente en cada escena. Variar encuadres y ritmo según la acción. No inventar prestaciones, precios, descuentos, stock ni características.';
-  const statusAssets=platform?[{imagePrompt:brand+' ESTADO 1 · DETALLE Y DESCUBRIMIENTO. Producto/categoría: '+title+'. Concepto editorial: '+creative.description+' Acción visual: '+creative.actions[1].replaceAll('{title}',title)+'. Mostrar un encuadre cercano y claro, diferente del video principal, relacionado directamente con el producto. Respetar solo rasgos visibles y datos confirmados. Imagen vertical 9:16, sin texto, letras, números, precios, logotipos, marcas de agua, carteles, banners ni espacios reservados.',headline:hook,supportingText:body.split(/[.!?]/).map(v=>v.trim()).filter(Boolean)[0]||'Revisá los detalles antes de elegir.'},{imagePrompt:brand+' ESTADO 2 · CONTEXTO Y USO COTIDIANO. Producto/categoría: '+title+'. Concepto editorial: '+creative.description+' Acción visual: '+creative.actions[3].replaceAll('{title}',title)+'. Composición claramente distinta del primer estado, plano más amplio y escena cotidiana plausible, sin atribuir funciones no confirmadas. Imagen vertical 9:16, sin texto, letras, números, precios, logotipos, marcas de agua, carteles, banners ni espacios reservados.',headline:'¿QUÉ BUSCÁS EN '+title.toLocaleUpperCase('es-AR')+'?',supportingText:'Compará opciones según tu uso y tus prioridades.'}]:[];
+  const statusAssets=platform?[{imagePrompt:brand+' ESTADO 1 · IDEA CENTRAL: '+hook+'. LISTA / CATEGORÍA: '+list.name+'. PRODUCTO: '+title+'. ENFOQUE: '+angle.name+'. DIRECCIÓN VISUAL: '+String(angle.visual||'').replaceAll('{title}',title)+'. Crear un plano cercano que represente esta idea, con un detalle visual verificable como protagonista. Composición distinta del video principal. Vertical 9:16, sin texto, letras, números, precios, logotipos, marcas de agua, carteles, banners ni espacios reservados.',headline:hook,supportingText:body.split(/[.!?]/).map(v=>v.trim()).filter(Boolean)[0]||categoryCue},{imagePrompt:brand+' ESTADO 2 · SEGUNDA IDEA, NO REPETIR EL PRIMER ENCUADRE. LISTA / CATEGORÍA: '+list.name+'. PRODUCTO: '+title+'. CONTEXTO: '+categoryCue+' Mostrar una escena más amplia y cotidiana, con otro ángulo y otra composición; no reutilizar la escena de detalle ni inventar funciones del producto. Vertical 9:16, sin texto, letras, números, precios, logotipos, marcas de agua, carteles, banners ni espacios reservados.',headline:['OTRA MIRADA A '+title.toLocaleUpperCase('es-AR'),'¿DÓNDE ENCAJA?','UN DETALLE IMPORTA','PENSÁ EN TU USO'][Math.abs(day*7+slot*3+listIndex)%4],supportingText:[categoryCue,'Medí el espacio y compará los datos informados.','Revisá la ficha antes de dar algo por hecho.','Elegí con criterios que puedas comprobar.'][Math.abs(day*5+slot+listIndex)%4]}]:[];
   const post={title,category:list.name,channel,date:ds+'T'+time,status:'Borrador',track:kind,campaign:isCampaign?campaignName:'Contenido diario',phase,phaseGuidance:guidance,eventDate:isCampaign?eventDate.value:'',daysToEvent:isCampaign?eventDelta:null,narrativeStyle:theme,narrativeSeed:listIndex+'-'+day+'-'+slot+'-'+kind,url,hook,cta,hashtags,plates:platform?['Placa 1 · '+hook,'Placa 2 · '+body,'Placa 3 · '+cta]:['Imagen única · '+hook+' '+cta],text:postText,imageTitle:hook,imageSubtitle:body,imageCta:platform?'Tocá el sticker':'Mirá la selección',imagePrompt,videoPrompt,videoScript:script,videoScenes:scenes,statusAssets};if(platform)Object.assign(post,buildInstagramPackage(post));return post;
  }
  const totalIdeas=Math.max(14,lists.length),extraIdeas=totalIdeas-14;
