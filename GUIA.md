@@ -5,6 +5,11 @@ PWA estática (HTML/CSS/JS) desplegada en Vercel. Los registros se guardan en lo
 ## Variables de entorno en Vercel
 En Project → Settings → Environment Variables:
 - `GEMINI_API_KEY`: clave de Google AI Studio. Solo la usa el servidor.
+- `GROQ_API_KEY`: clave de GroqCloud. Solo la usa `/api/groq` en el servidor.
+
+Para Groq: crear la clave en https://console.groq.com/keys, agregar `GROQ_API_KEY` en Vercel (Production y Preview si corresponde) y ejecutar Redeploy. En Ajustes → Motores de inteligencia artificial, elegir GroqCloud, seleccionar GPT OSS 120B y cargar `STUDIO_ACCESS_KEY`. La API Key de Groq nunca se pega en el navegador ni se guarda en localStorage.
+
+El plan Free de Groq tiene límites de solicitudes y tokens por modelo. La aplicación guarda cada publicación al terminar; una reparación de JSON puede consumir una solicitud adicional. Si Groq devuelve HTTP 429, esperar al reinicio de cuota o cambiar temporalmente a Ollama.
 - `STUDIO_ACCESS_KEY`: secreto aleatorio largo que también se ingresa en Ajustes de la app.
 - `GEMINI_MODEL`: por ejemplo `gemini-2.5-flash`, si está habilitado para tu clave.
 
