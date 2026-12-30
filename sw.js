@@ -1,6 +1,6 @@
 /* MercadoLinks Studio · offline-first service worker */
-const SHELL_CACHE='ml-studio-shell-v106';
-const RUNTIME_CACHE='ml-studio-runtime-v106';
+const SHELL_CACHE='ml-studio-shell-v107';
+const RUNTIME_CACHE='ml-studio-runtime-v107';
 const EXTERNAL_PRECACHE=[
  'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/ort.min.js',
  'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/ort-wasm-simd-threaded.wasm',
@@ -10,7 +10,7 @@ const EXTERNAL_PRECACHE=[
  'https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_AR/daniela/high/es_AR-daniela-high.onnx.json'
 ];
 const SHELL=[
- './','./index.html','./app.js?v=natural-storytelling-v3',
+ './','./index.html','./app.js?v=groq-provider-v1',
  './video-editor.js?v=natural-storytelling-v2','./piper-custom.js?v=multi-voice-v4',
  './manifest.webmanifest','./icon.svg'
 ];
