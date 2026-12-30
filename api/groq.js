@@ -23,7 +23,7 @@ module.exports=async(req,res)=>{
    signal:AbortSignal.timeout(55000)
   });
   const payload=await upstream.json();
-  if(!upstream.ok)return res.status(upstream.status).json({error:payload?.error?.message||'Groq API respondió HTTP '+upstream.status,code:payload?.error?.code||null});
+  if(!upstream.ok){const retryHeader=Number(upstream.headers.get('retry-after'));const resetHeader=String(upstream.headers.get('x-ratelimit-reset-tokens')||'');const resetMatch=resetHeader.match(/([0-9.]+)(ms|s|m)?/i);let retryAfterMs=Number.isFinite(retryHeader)&&retryHeader>0?retryHeader*1000:0;if(!retryAfterMs&&resetMatch){const amount=Number(resetMatch[1]);const unit=(resetMatch[2]||'s').toLowerCase();retryAfterMs=amount*(unit==='ms'?1:unit==='m'?60000:1000)}if(upstream.status===429&&!retryAfterMs)retryAfterMs=2000;return res.status(upstream.status).json({error:payload?.error?.message||'Groq API respondió HTTP '+upstream.status,code:payload?.error?.code||null,retryAfterMs:Math.min(60000,Math.max(1000,retryAfterMs))})}
   const content=payload?.choices?.[0]?.message?.content;
   if(typeof content!=='string'||!content.trim())return res.status(502).json({error:'Groq devolvió una respuesta vacía'});
   let parsed;try{parsed=JSON.parse(content)}catch{return res.status(502).json({error:'Groq no devolvió JSON válido'})}
