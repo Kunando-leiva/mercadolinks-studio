@@ -19,7 +19,7 @@ module.exports=async(req,res)=>{
   const upstream=await fetch('https://api.groq.com/openai/v1/chat/completions',{
    method:'POST',
    headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey},
-   body:JSON.stringify({model,messages:[{role:'system',content:'Respondé exclusivamente con JSON válido. No uses bloques Markdown ni texto fuera del JSON.'},{role:'user',content:prompt}],temperature:temp,max_completion_tokens:maxTokens,response_format:{type:'json_object'}}),
+   body:JSON.stringify({model,messages:[{role:'user',content:prompt+'\\n\\nRespondé exclusivamente con un objeto JSON válido, sin Markdown ni texto fuera del JSON.'}],temperature:temp,max_completion_tokens:maxTokens,response_format:{type:'json_object'},...(model.startsWith('openai/gpt-oss-')?{reasoning_format:'hidden',reasoning_effort:'low'}:{})}),
    signal:AbortSignal.timeout(55000)
   });
   const payload=await upstream.json();
